@@ -1,0 +1,55 @@
+{
+  "escenario": "patio-practica",
+  "nombre": "Patio de práctica",
+  "puntos": [
+    { "id": "PR-P", "nombre": "PR-P", "x": 0, "y": 0, "cota": 100.0, "pr": true },
+    { "id": "Q1", "x": 36, "y": 15, "cota": 99.482 },
+    { "id": "R1", "x": 0, "y": 48, "cota": 100.736 },
+    { "id": "R2", "x": -36, "y": 48, "cota": 101.215 },
+    { "id": "R3", "x": -36, "y": 0, "cota": 100.39 },
+    { "id": "F0", "x": 0, "y": -30, "cota": 99.87 },
+    { "id": "F1", "x": 20, "y": -30, "cota": 99.612 },
+    { "id": "F2", "x": 40, "y": -30, "cota": 99.355 },
+    { "id": "F3", "x": 60, "y": -30, "cota": 99.108 },
+    { "id": "F4", "x": 80, "y": -30, "cota": 98.79 }
+  ],
+  "recorridos": [
+    {
+      "id": "una-estacion",
+      "tipo": "abierto",
+      "estaciones": [{ "id": "E1", "x": 16, "y": 14, "visadas": ["PR-P", "Q1"] }]
+    },
+    {
+      "id": "circuito",
+      "tipo": "circuito",
+      "estaciones": [
+        { "id": "E1", "x": 10, "y": 28, "visadas": ["PR-P", "R1", "R2"] },
+        { "id": "E2", "x": -46, "y": 22, "visadas": ["R2", "R3", "PR-P"] }
+      ]
+    },
+    {
+      "id": "linea",
+      "tipo": "circuito",
+      "estaciones": [
+        { "id": "S1", "x": 18, "y": -36, "visadas": ["PR-P", "F0", "F1", "F2"] },
+        { "id": "S2", "x": 60, "y": -37, "visadas": ["F2", "F3", "F4"] },
+        { "id": "S3", "x": 36, "y": -22, "visadas": ["F4", "PR-P"] }
+      ]
+    }
+  ],
+  "elementos": [
+    { "tipo": "edificio", "nombre": "Pañol de topografía", "x": -18, "y": 24, "ancho": 14, "largo": 12, "alto": 4 },
+    { "tipo": "camino", "puntos": [[-60, -12], [105, -12]], "ancho": 3 },
+    { "tipo": "camino", "puntos": [[-8, -30], [92, -30]], "ancho": 1.5 },
+    { "tipo": "arbol", "x": 55, "y": 32, "alto": 8 },
+    { "tipo": "arbol", "x": 25, "y": 62, "alto": 10 },
+    { "tipo": "arbol", "x": -12, "y": 72, "alto": 9 },
+    { "tipo": "arbol", "x": -64, "y": 50, "alto": 8 },
+    { "tipo": "arbol", "x": -66, "y": 8, "alto": 9 },
+    { "tipo": "arbol", "x": -24, "y": -42, "alto": 7 },
+    { "tipo": "arbol", "x": 40, "y": -56, "alto": 9 },
+    { "tipo": "arbol", "x": 96, "y": -52, "alto": 8 },
+    { "tipo": "arbol", "x": 102, "y": 4, "alto": 7 },
+    { "tipo": "arbol", "x": 66, "y": 52, "alto": 10 }
+  ]
+}

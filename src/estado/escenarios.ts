@@ -6,6 +6,12 @@ import { useParametros } from './parametros'
 // Carga de escenarios desde `public/datos/escenarios/` (editables sin recompilar). Se validan al
 // leerlos con el rango de mira vigente: un escenario incoherente falla con la lista de problemas.
 
+/**
+ * Terreno de la práctica `/campo`. Ninguna misión lo usa: la práctica muestra el error de cada
+ * lectura, y con él se despejarían las cotas verdaderas del terreno que se practica.
+ */
+export const ESCENARIO_PRACTICA = 'patio-practica'
+
 const cache = new Map<string, Escenario>()
 
 export function useEscenario(id: string) {

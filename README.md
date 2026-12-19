@@ -34,8 +34,8 @@ Para una demostración larga: en **Configuración → Demostración**, **Abrir t
 
 Entra como **Camila Reyes** → **Probar el instrumento en 3D**. Cala la burbuja con los tres tornillos,
 visa la mira y léela por el anteojo: decímetro (número), centímetros (barras de la E) y milímetros
-estimados. Esta práctica muestra el error de cada lectura. `#/campo?semilla=424242` repite siempre el
-mismo intento.
+estimados. Esta práctica muestra el error de cada lectura; por eso tiene un terreno propio, el patio
+de práctica, que ninguna misión usa. `#/campo?semilla=424242` repite siempre el mismo intento.
 
 ## Probar la libreta
 
@@ -103,7 +103,7 @@ src/estado/       sesión, parámetros, viaje, libretas, XP y ayudas, curso (zus
 src/misiones/     reglas de cada misión (1.1 a 3.3) sobre un shell común
 src/estilos/      paleta: única fuente de colores (Tailwind, 3D y prueba de contraste AA)
 src/escena3d/     escena 3D (three.js): terreno, nivel, mira tipo E, anteojo, cinta, cámaras
-public/datos/escenarios/  terrenos de las misiones (campus UCT, parada rural, Ñielol)
+public/datos/escenarios/  terrenos de las misiones (campus UCT, parada rural, Ñielol) y de la práctica
 src/motor/        núcleo de cálculo puro, sin interfaz: método de los desniveles, cierre y
                   compensación, lecturas simuladas, perfiles, escenarios, decisiones del Acto 2,
                   misión cooperativa, auditoría, puntaje, cuadrillas y clasificación, estados de

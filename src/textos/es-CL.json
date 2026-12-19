@@ -187,19 +187,19 @@
   },
   "campo": {
     "titulo": "Campo de práctica: el nivel",
-    "bajada": "Planta el nivel, cala la burbuja, visa la mira y léela por el anteojo. Es una práctica: aquí ves el error de cada lectura; en las misiones, no.",
+    "bajada": "Planta el nivel, cala la burbuja, visa la mira y léela por el anteojo. Es una práctica: aquí ves el error de cada lectura; en las misiones, no. El patio de práctica tiene sus propios puntos, distintos de los de las misiones.",
     "enlace": "Probar el instrumento en 3D",
-    "enlaceBajada": "Arma el nivel en el campus, cala la burbuja y lee la mira por el anteojo.",
+    "enlaceBajada": "Arma el nivel en el patio de práctica, cala la burbuja y lee la mira por el anteojo.",
     "volver": "Volver al viaje",
     "cargando": "Cargando el terreno…",
     "error": "No se pudo cargar el terreno",
     "sin3d": "Este equipo no puede mostrar la escena 3D. El anteojo y la libreta funcionan igual, en 2D.",
-    "descripcion3d": "Vista 3D del campus UCT con el nivel, la mira y los puntos del recorrido",
+    "descripcion3d": "Vista 3D del terreno «{lugar}» con el nivel, la mira y los puntos del recorrido",
     "recorrido": "Recorrido",
     "recorridos": {
-      "1.1": "PR-1 → P1 · una estación",
-      "1.2": "Circuito A–B–C–D · dos estaciones",
-      "1.3": "Perfil del sendero · PR-3 → E0…E5 → PR-3"
+      "una-estacion": "PR-P → Q1 · una estación",
+      "circuito": "Circuito PR-P → R1 → R2 → R3 → PR-P · dos estaciones",
+      "linea": "Línea PR-P → F0…F4 → PR-P · tres estaciones"
     },
     "estacion": "Estación {e} · {n} de {total}",
     "vistaGeneral": "Vista general",

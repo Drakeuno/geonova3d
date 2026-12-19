@@ -136,7 +136,7 @@ export function PanelCampo({
                 puntoVisado={visadaVigente?.punto ?? null}
                 cinta={cinta}
                 vista={vista}
-                descripcion={t.descripcion3d}
+                descripcion={rellenar(t.descripcion3d, { lugar: escenario.nombre ?? escenario.escenario })}
                 mandosCamara={mandos}
               />
             </Suspense>

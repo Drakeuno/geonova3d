@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, RotateCcw } from 'lucide-react'
 import type { Parametros } from '@/datos/parametros'
-import { useEscenario } from '@/estado/escenarios'
+import { ESCENARIO_PRACTICA, useEscenario } from '@/estado/escenarios'
 import { crearRng } from '@/motor/azar'
 import type { Burbuja } from '@/motor/burbuja'
 import { planificarRecorrido, type Escenario, type LecturaPlanificada } from '@/motor/escenarios'
@@ -15,7 +15,7 @@ import textos from '@/textos/es-CL.json'
 const t = textos.campo
 
 export default function CampoPractica() {
-  const { escenario, parametros, error } = useEscenario('campus-uct')
+  const { escenario, parametros, error } = useEscenario(ESCENARIO_PRACTICA)
   return (
     <div className="mx-auto max-w-7xl px-4 py-6">
       <Link to="/viaje" className="inline-flex items-center gap-1 text-sm font-semibold text-bosque-700 hover:underline">
