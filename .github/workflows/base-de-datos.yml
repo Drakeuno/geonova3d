@@ -1,0 +1,30 @@
+# Pruebas de la base de datos (fase B): permisos, RLS y reglas del servidor, con pgTAP.
+# Levanta solo Postgres con las migraciones del repositorio, sin datos reales ni cuentas en la nube.
+name: Base de datos
+
+on:
+  push:
+    branches: [main]
+    paths: ['supabase/**', '.github/workflows/base-de-datos.yml']
+  pull_request:
+    paths: ['supabase/**', '.github/workflows/base-de-datos.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pgtap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec supabase db start
+      - run: pnpm exec supabase test db

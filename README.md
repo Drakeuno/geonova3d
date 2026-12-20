@@ -109,7 +109,34 @@ src/motor/        núcleo de cálculo puro, sin interfaz: método de los desnive
                   misión cooperativa, auditoría, puntaje, cuadrillas y clasificación, estados de
                   misión y evaluación oral
 src/textos/       textos de la interfaz en español de Chile
+supabase/         base de datos de la fase B: migraciones, pruebas pgTAP y datos de demostración
 ```
+
+## Base de datos local (fase B, en desarrollo)
+
+La demo publicada guarda todo en el navegador. Para el piloto, el progreso irá a un servidor
+PostgreSQL con [Supabase](https://supabase.com), que es de código abierto: el mismo código sirve con
+un proveedor externo o instalado en servidores de la Universidad. Por ahora corre solo en el equipo
+de desarrollo, con Docker y datos ficticios.
+
+```bash
+pnpm db:start     # levanta Postgres, cuentas y API en Docker (la primera vez descarga las imágenes)
+pnpm db:reset     # reconstruye la base desde las migraciones y carga supabase/seed.sql
+pnpm db:test      # pruebas de permisos (pgTAP)
+pnpm db:stop
+```
+
+El panel de Supabase queda en `http://127.0.0.1:54323`. Lo que ya garantiza la base, con pruebas:
+
+- Tres esquemas: `app` (datos identificados, todo con RLS), `research` (analítica con seudónimo) y
+  `keys` (persona ↔ seudónimo). La aplicación no llega a `research` ni a `keys`.
+- Sin sesión no se ve nada. Cada estudiante ve lo suyo; cada docente, solo sus cursos.
+- Toda cuenta nace estudiante y nadie se cambia el rol. El seudónimo es al azar.
+- El estudiante no escribe su avance, sus evaluaciones ni su XP: lo hace el servidor. La semilla
+  de cada intento también la elige el servidor.
+- La libreta es de solo agregar: lo registrado no se edita ni se borra. Tachar cuesta el XP que
+  fija el curso, en el momento.
+- Los eventos de investigación quedan con el seudónimo y se dejan de registrar si la persona se opone.
 
 ## Valores verdaderos
 
