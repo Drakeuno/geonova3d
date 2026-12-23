@@ -4,13 +4,13 @@ import { ArrowLeft, ChevronDown, ChevronUp, Lock, Sparkles } from 'lucide-react'
 import { MISIONES, type MisionCatalogo } from '@/datos/misiones'
 import type { Parametros } from '@/datos/parametros'
 import { pistaVigente, type DialogoMision } from '@/datos/dialogos'
-import { usuarioPorId, type UsuarioDemo } from '@/datos/usuariosDemo'
+import type { Usuario } from '@/datos/usuariosDemo'
 import { useDialogos } from '@/estado/dialogos'
 import { useEscenario } from '@/estado/escenarios'
 import { useXpIndividual } from '@/estado/juego'
 import { useLibretas } from '@/estado/libretas'
 import { useParametros } from '@/estado/parametros'
-import { useSesion } from '@/estado/sesion'
+import { useUsuario } from '@/estado/sesion'
 import { useEstadoSesion, useTramoVentana } from '@/estado/sesionCooperativa'
 import { claveMision, estadoVisible, useViaje, useViajeDe, type IntentoMision } from '@/estado/viaje'
 import { crearRng, derivarSemilla } from '@/motor/azar'
@@ -53,13 +53,13 @@ const t = textos.mision
 
 export default function Mision() {
   const { id = '' } = useParams()
-  const usuario = usuarioPorId(useSesion((s) => s.usuarioId))
+  const usuario = useUsuario()
   const mision = MISIONES.find((m) => m.id === id)
   if (!usuario || !mision || !esJugable(id)) return <Navigate to="/viaje" replace />
   return <AbrirMision key={id} id={id} mision={mision} usuario={usuario} />
 }
 
-function AbrirMision({ id, mision, usuario }: { id: IdMisionJugable; mision: MisionCatalogo; usuario: UsuarioDemo }) {
+function AbrirMision({ id, mision, usuario }: { id: IdMisionJugable; mision: MisionCatalogo; usuario: Usuario }) {
   const { parametros } = useParametros()
   const viaje = useViajeDe(usuario.id)!
   const todasAbiertas = useViaje((s) => s.todasAbiertas)
@@ -122,7 +122,7 @@ function AbrirMision({ id, mision, usuario }: { id: IdMisionJugable; mision: Mis
 interface PropsCarga {
   id: IdMisionJugable
   mision: MisionCatalogo
-  usuario: UsuarioDemo
+  usuario: Usuario
   parametros: Parametros
   intento: IntentoMision
 }

@@ -2,9 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Megaphone, RotateCcw } from 'lucide-react'
 import { PRACTICA_LIBRETA } from '@/datos/practicaLibreta'
-import { usuarioPorId } from '@/datos/usuariosDemo'
 import { useParametros } from '@/estado/parametros'
-import { useSesion } from '@/estado/sesion'
+import { useUsuario } from '@/estado/sesion'
 import { useLibretas } from '@/estado/libretas'
 import { Libreta } from '@/componentes/libreta/Libreta'
 import type { ModoCalculo } from '@/motor/libreta'
@@ -16,7 +15,7 @@ const MODOS: ModoCalculo[] = ['automatico', 'asistido', 'manual']
 const plan = PRACTICA_LIBRETA.dictado.map(({ estacion, punto, tipo }) => ({ estacion, punto, tipo }))
 
 export default function PracticaLibreta() {
-  const usuario = usuarioPorId(useSesion((s) => s.usuarioId))!
+  const usuario = useUsuario()!
   const { parametros, estado } = useParametros()
   const reiniciar = useLibretas((s) => s.reiniciar)
   const [modo, setModo] = useState<ModoCalculo>('manual')

@@ -1205,5 +1205,73 @@
     "clasificacion": "Tabla de clasificación",
     "misionesCuadrilla": "Misiones de la cuadrilla",
     "seguimiento": "Seguimiento de la cuadrilla"
+  },
+  "servidor": {
+    "aviso": "Versión en desarrollo: el avance del juego aún se guarda solo en este navegador",
+    "navCurso": "Mi curso",
+    "navCursos": "Mis cursos",
+    "abriendo": "Abriendo tu cuenta…",
+    "errorCuenta": "No se pudo abrir tu cuenta. Revisa la conexión e inténtalo de nuevo.",
+    "reintentar": "Reintentar",
+    "salir": "Salir",
+    "errorCarga": "No se pudieron cargar los datos. Revisa la conexión.",
+    "errorAccion": "No se pudo guardar el cambio. Revisa la conexión e inténtalo de nuevo.",
+    "cargando": "Cargando…",
+    "ingreso": {
+      "titulo": "Ingresa con tu cuenta",
+      "ayuda": "Usa el correo y la clave que te entregó el equipo del proyecto.",
+      "correo": "Correo",
+      "clave": "Clave",
+      "entrar": "Ingresar",
+      "entrando": "Ingresando…",
+      "errores": {
+        "credenciales": "El correo o la clave no coinciden.",
+        "demasiados": "Demasiados intentos. Espera unos minutos y prueba de nuevo.",
+        "conexion": "No se pudo conectar con el servidor. Inténtalo de nuevo."
+      }
+    },
+    "curso": {
+      "titulo": "Mi curso",
+      "sinCurso": "Para empezar el viaje, inscríbete con el código que te da tu docente.",
+      "codigo": "Código del curso",
+      "codigoAyuda": "Son 8 letras y números, por ejemplo ABCD-2345.",
+      "inscribirme": "Inscribirme",
+      "inscribiendo": "Inscribiendo…",
+      "otro": "Inscribirme en otro curso",
+      "inscrito": "Listo, ya estás en el curso.",
+      "errores": {
+        "codigo": "Ese código no existe o la inscripción está cerrada. Revísalo con tu docente.",
+        "conexion": "No se pudo completar la inscripción. Inténtalo de nuevo."
+      },
+      "docente": "Docente: {nombres}",
+      "sinCuadrilla": "Aún no tienes cuadrilla. Tu docente te asignará una.",
+      "tu": "tú",
+      "irViaje": "Ir al viaje"
+    },
+    "cursos": {
+      "titulo": "Mis cursos",
+      "bajada": "Crea un curso, comparte su código para que se inscriban y reparte a los estudiantes en cuadrillas de 3 a 4.",
+      "pendiente": "El seguimiento, la comisión y la configuración con datos reales llegan en las próximas etapas.",
+      "nuevo": "Nuevo curso",
+      "nombre": "Nombre del curso",
+      "periodo": "Período",
+      "periodoAyuda": "Año y semestre, por ejemplo 2027-1.",
+      "crear": "Crear curso",
+      "ninguno": "Aún no tienes cursos. Crea el primero.",
+      "actualizar": "Actualizar",
+      "inscripcion": "Inscripción",
+      "codigo": "Código para inscribirse",
+      "cerrada": "La inscripción está cerrada.",
+      "abrir": "Abrir inscripción",
+      "cambiar": "Cambiar código",
+      "cerrar": "Cerrar inscripción",
+      "estudiantes": "Estudiantes ({n})",
+      "sinEstudiantes": "Aún no hay estudiantes inscritos.",
+      "crearCuadrilla": "Crear {nombre}",
+      "cuadrillaDe": "Cuadrilla de {nombre}",
+      "sinCuadrilla": "Sin cuadrilla",
+      "integrantes": "{nombre}: {n}",
+      "fueraDeRango": "{nombre}: {n} (lo previsto es 3 a 4)"
+    }
   }
 }

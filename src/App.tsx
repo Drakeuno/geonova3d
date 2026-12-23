@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { useSesion } from '@/estado/sesion'
-import { rutaInicial, usuarioPorId, type Rol } from '@/datos/usuariosDemo'
+import { useSesion, useUsuario } from '@/estado/sesion'
+import { MODO_SERVIDOR } from '@/servidor/cliente'
+import { rutaInicial, type Rol } from '@/datos/usuariosDemo'
 import { Marco } from '@/componentes/layout/Marco'
 import Inicio from '@/paginas/Inicio'
 import MapaViaje from '@/paginas/MapaViaje'
@@ -10,20 +11,21 @@ import PracticaLibreta from '@/paginas/PracticaLibreta'
 import Cutscene from '@/paginas/Cutscene'
 import Cuadrilla from '@/paginas/Cuadrilla'
 import Clasificacion from '@/paginas/Clasificacion'
+import AbriendoCuenta from '@/paginas/AbriendoCuenta'
 import textos from '@/textos/es-CL.json'
 
 // Las páginas con terreno 3D (y three.js) se descargan solo cuando se abren.
 const CampoPractica = lazy(() => import('@/paginas/CampoPractica'))
 const Mision = lazy(() => import('@/paginas/Mision'))
+// Solo con servidor.
+const MiCurso = lazy(() => import('@/paginas/MiCurso'))
+const CursosDocente = lazy(() => import('@/paginas/CursosDocente'))
 
-function useUsuario() {
-  return usuarioPorId(useSesion((s) => s.usuarioId))
-}
-
-function SoloRol({ rol, children }: { rol: Rol; children: ReactNode }) {
+/** `sinCurso`: también para quien aún no se inscribe en un curso (solo pasa con servidor). */
+function SoloRol({ rol, sinCurso = false, children }: { rol: Rol; sinCurso?: boolean; children: ReactNode }) {
   const usuario = useUsuario()
   if (!usuario) return <Navigate to="/" replace />
-  if (usuario.rol !== rol) return <Navigate to={rutaInicial(usuario)} replace />
+  if (usuario.rol !== rol || (usuario.curso === null && !sinCurso)) return <Navigate to={rutaInicial(usuario)} replace />
   return <>{children}</>
 }
 
@@ -39,9 +41,11 @@ function SoloSinSesion() {
 
 export default function App() {
   const modoProyector = useSesion((s) => s.modoProyector)
+  const carga = useSesion((s) => s.carga)
   useEffect(() => {
     document.documentElement.toggleAttribute('data-proyector', modoProyector)
   }, [modoProyector])
+  if (carga !== 'lista') return <AbriendoCuenta error={carga === 'error'} />
 
   return (
     <Routes>
@@ -70,9 +74,18 @@ export default function App() {
           }
         />
         <Route path="/acto/:acto" element={<SoloRol rol="estudiante"><Cutscene /></SoloRol>} />
-        <Route path="/cuadrilla" element={<SoloRol rol="estudiante"><Cuadrilla /></SoloRol>} />
-        <Route path="/clasificacion" element={<ConSesion><Clasificacion /></ConSesion>} />
-        <Route path="/panel" element={<SoloRol rol="docente"><PanelDocente /></SoloRol>} />
+        {MODO_SERVIDOR ? (
+          <>
+            <Route path="/curso" element={<SoloRol rol="estudiante" sinCurso><Suspense><MiCurso /></Suspense></SoloRol>} />
+            <Route path="/panel" element={<SoloRol rol="docente"><Suspense><CursosDocente /></Suspense></SoloRol>} />
+          </>
+        ) : (
+          <>
+            <Route path="/cuadrilla" element={<SoloRol rol="estudiante"><Cuadrilla /></SoloRol>} />
+            <Route path="/clasificacion" element={<ConSesion><Clasificacion /></ConSesion>} />
+            <Route path="/panel" element={<SoloRol rol="docente"><PanelDocente /></SoloRol>} />
+          </>
+        )}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

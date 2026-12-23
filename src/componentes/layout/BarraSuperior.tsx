@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, LogOut, Map, Projector, Sparkles, Trophy, Users } from 'lucide-react'
-import { useSesion } from '@/estado/sesion'
+import { GraduationCap, LayoutDashboard, LogOut, Map, Projector, Sparkles, Trophy, Users } from 'lucide-react'
+import { useSesion, useUsuario } from '@/estado/sesion'
+import { MODO_SERVIDOR } from '@/servidor/cliente'
+import { cerrarCuenta } from '@/servidor/cuentas'
 import { useXpIndividual } from '@/estado/juego'
-import { iniciales, usuarioPorId, type Rol } from '@/datos/usuariosDemo'
+import { iniciales, rutaInicial, type Rol } from '@/datos/usuariosDemo'
 import { LogoAnteojo } from '@/componentes/ui/LogoAnteojo'
 import { formatearNumero } from '@/motor/numeros'
 import { rellenar } from '@/textos/rellenar'
@@ -21,6 +23,12 @@ const NAVEGACION: Record<Rol, [string, string, ReactNode][]> = {
   ],
 }
 
+// Con servidor, la cuadrilla y la clasificación simuladas no se muestran: las reales llegan en la B3.
+const NAVEGACION_SERVIDOR: typeof NAVEGACION = {
+  estudiante: [NAVEGACION.estudiante[0], ['/curso', textos.servidor.navCurso, <GraduationCap key="g" size={16} aria-hidden />]],
+  docente: [['/panel', textos.servidor.navCursos, <GraduationCap key="g" size={16} aria-hidden />]],
+}
+
 const claseEnlace = ({ isActive }: { isActive: boolean }) =>
   `flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition ${
     isActive ? 'bg-bosque-100 text-bosque-800' : 'text-tierra-700 hover:bg-tierra-100'
@@ -29,7 +37,7 @@ const claseEnlace = ({ isActive }: { isActive: boolean }) =>
 export function BarraSuperior() {
   const { usuarioId, modoProyector, salir, alternarProyector } = useSesion()
   const navigate = useNavigate()
-  const usuario = usuarioPorId(usuarioId)
+  const usuario = useUsuario()
   const xp = useXpIndividual(usuarioId)
   if (!usuario) return null
   const esEstudiante = usuario.rol === 'estudiante'
@@ -37,7 +45,7 @@ export function BarraSuperior() {
   return (
     <header className="sticky top-0 z-30 border-b border-tierra-200 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-4">
-        <Link to={esEstudiante ? '/viaje' : '/panel'} className="flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-bosque-500">
+        <Link to={rutaInicial(usuario)} className="flex items-center gap-2.5 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-bosque-500">
           <LogoAnteojo />
           {/* En celular el nombre no cabe, pero los lectores de pantalla lo siguen leyendo. */}
           <span className="sr-only text-left leading-tight sm:not-sr-only sm:block">
@@ -47,7 +55,7 @@ export function BarraSuperior() {
         </Link>
 
         <nav className="flex items-center gap-1 sm:ml-2">
-          {NAVEGACION[usuario.rol].map(([a, nombre, icono]) => (
+          {(MODO_SERVIDOR ? NAVEGACION_SERVIDOR : NAVEGACION)[usuario.rol].map(([a, nombre, icono]) => (
             <NavLink key={a} to={a} className={claseEnlace}>
               {icono} <span className="sr-only lg:not-sr-only">{nombre}</span>
             </NavLink>
@@ -56,7 +64,7 @@ export function BarraSuperior() {
 
         <div className="ml-auto flex items-center gap-2">
           {esEstudiante && (
-            <Link to="/cuadrilla" title={textos.nav.xpTitulo} className="chip hidden bg-buey-100 text-buey-800 hover:bg-buey-200 sm:inline-flex">
+            <Link to={MODO_SERVIDOR ? '/curso' : '/cuadrilla'} title={textos.nav.xpTitulo} className="chip hidden bg-buey-100 text-buey-800 hover:bg-buey-200 sm:inline-flex">
               <Sparkles size={13} aria-hidden /> {rellenar(textos.nav.xp, { xp: formatearNumero(xp, 0) })}
             </Link>
           )}
@@ -81,7 +89,8 @@ export function BarraSuperior() {
           </div>
           <button
             onClick={() => {
-              salir()
+              if (MODO_SERVIDOR) void cerrarCuenta()
+              else salir()
               navigate('/')
             }}
             title={textos.nav.salir}

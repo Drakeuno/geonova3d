@@ -2,19 +2,13 @@ import { useNavigate } from 'react-router-dom'
 import { ArrowRight, Check } from 'lucide-react'
 import { useSesion } from '@/estado/sesion'
 import { USUARIOS_DEMO, iniciales, rutaInicial, type UsuarioDemo } from '@/datos/usuariosDemo'
+import { MODO_SERVIDOR } from '@/servidor/cliente'
+import { FormularioIngreso } from '@/componentes/cuenta/FormularioIngreso'
 import { BandaPoncho } from '@/componentes/ui/BandaPoncho'
 import { LogoAnteojo } from '@/componentes/ui/LogoAnteojo'
 import textos from '@/textos/es-CL.json'
 
 export default function Inicio() {
-  const entrar = useSesion((s) => s.entrar)
-  const navigate = useNavigate()
-
-  const elegir = (u: UsuarioDemo) => {
-    entrar(u.id)
-    navigate(rutaInicial(u))
-  }
-
   return (
     <div className="grid min-h-full lg:grid-cols-[1.15fr_1fr]">
       <section className="relative min-h-[460px] overflow-hidden bg-poncho-900 text-white">
@@ -50,38 +44,55 @@ export default function Inicio() {
         <BandaPoncho />
         <div className="flex flex-1 flex-col justify-center px-6 py-12 lg:px-14">
           <div className="mx-auto w-full max-w-md">
-            <h2 className="text-2xl font-bold text-tierra-900">{textos.inicio.titulo}</h2>
-            <p className="mt-1 text-tierra-600">{textos.inicio.ayuda}</p>
-            <div className="mt-8 space-y-3">
-              {USUARIOS_DEMO.map((u) => (
-                <button
-                  key={u.id}
-                  onClick={() => elegir(u)}
-                  className="card group flex w-full items-center gap-4 p-4 text-left transition hover:border-bosque-300 hover:shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bosque-500"
-                >
-                  <span
-                    className={`grid h-14 w-14 place-items-center rounded-2xl text-lg font-bold text-white ${
-                      u.rol === 'estudiante' ? 'bg-bosque-700' : 'bg-poncho-700'
-                    }`}
-                  >
-                    {iniciales(u.nombre)}
-                  </span>
-                  <span className="flex-1">
-                    <span className="block font-display text-lg font-bold text-tierra-900">{u.nombre}</span>
-                    <span className="block text-sm text-tierra-600">{u.detalle}</span>
-                    <span className="chip mt-1 bg-tierra-100 text-tierra-800">{textos.roles[u.rol]}</span>
-                  </span>
-                  <ArrowRight
-                    className="text-tierra-300 transition group-hover:translate-x-1 group-hover:text-bosque-600"
-                    aria-hidden
-                  />
-                </button>
-              ))}
-            </div>
-            <p className="mt-8 text-center text-xs text-tierra-600">{textos.app.aviso}</p>
+            {MODO_SERVIDOR ? <FormularioIngreso /> : <PerfilesDemo />}
+            <p className="mt-8 text-center text-xs text-tierra-600">{MODO_SERVIDOR ? textos.servidor.aviso : textos.app.aviso}</p>
           </div>
         </div>
       </section>
     </div>
+  )
+}
+
+/** Demo sin servidor: se elige un perfil de prueba. */
+function PerfilesDemo() {
+  const entrar = useSesion((s) => s.entrar)
+  const navigate = useNavigate()
+
+  const elegir = (u: UsuarioDemo) => {
+    entrar(u.id)
+    navigate(rutaInicial(u))
+  }
+
+  return (
+    <>
+      <h2 className="text-2xl font-bold text-tierra-900">{textos.inicio.titulo}</h2>
+      <p className="mt-1 text-tierra-600">{textos.inicio.ayuda}</p>
+      <div className="mt-8 space-y-3">
+        {USUARIOS_DEMO.map((u) => (
+          <button
+            key={u.id}
+            onClick={() => elegir(u)}
+            className="card group flex w-full items-center gap-4 p-4 text-left transition hover:border-bosque-300 hover:shadow-pop focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bosque-500"
+          >
+            <span
+              className={`grid h-14 w-14 place-items-center rounded-2xl text-lg font-bold text-white ${
+                u.rol === 'estudiante' ? 'bg-bosque-700' : 'bg-poncho-700'
+              }`}
+            >
+              {iniciales(u.nombre)}
+            </span>
+            <span className="flex-1">
+              <span className="block font-display text-lg font-bold text-tierra-900">{u.nombre}</span>
+              <span className="block text-sm text-tierra-600">{u.detalle}</span>
+              <span className="chip mt-1 bg-tierra-100 text-tierra-800">{textos.roles[u.rol]}</span>
+            </span>
+            <ArrowRight
+              className="text-tierra-300 transition group-hover:translate-x-1 group-hover:text-bosque-600"
+              aria-hidden
+            />
+          </button>
+        ))}
+      </div>
+    </>
   )
 }

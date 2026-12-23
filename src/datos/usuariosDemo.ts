@@ -1,14 +1,19 @@
-// Perfiles de la demo (sin servidor): el ingreso solo elige uno. Las cuentas reales llegan con
-// Supabase en la fase B.
+// Quién usa el juego. En la demo (sin servidor) el ingreso solo elige uno de estos perfiles; con
+// servidor, la persona sale de su cuenta (servidor/cuentas.ts).
 
 export type Rol = 'estudiante' | 'docente'
 
-export interface UsuarioDemo {
+export interface Usuario {
   id: string
   nombre: string
   rol: Rol
-  detalle: string
   cuadrilla?: string
+  /** Solo con servidor: el curso del estudiante, o null si aún no se inscribe en ninguno. */
+  curso?: { id: string; nombre: string } | null
+}
+
+export interface UsuarioDemo extends Usuario {
+  detalle: string
 }
 
 export const USUARIOS_DEMO: UsuarioDemo[] = [
@@ -29,7 +34,7 @@ export const USUARIOS_DEMO: UsuarioDemo[] = [
 
 export const usuarioPorId = (id: string | null) => USUARIOS_DEMO.find((u) => u.id === id) ?? null
 
-export const rutaInicial = (u: UsuarioDemo) => (u.rol === 'estudiante' ? '/viaje' : '/panel')
+export const rutaInicial = (u: Usuario) => (u.rol === 'docente' ? '/panel' : u.curso === null ? '/curso' : '/viaje')
 
 export const iniciales = (nombre: string) =>
   nombre

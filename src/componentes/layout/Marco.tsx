@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom'
 import { BarraSuperior } from './BarraSuperior'
 import { BandaPoncho } from '@/componentes/ui/BandaPoncho'
+import { MODO_SERVIDOR } from '@/servidor/cliente'
 import textos from '@/textos/es-CL.json'
 
 export function Marco() {
@@ -19,7 +20,7 @@ export function Marco() {
             </span>{' '}
             · {textos.app.pie}
           </span>
-          <span>{textos.app.aviso}</span>
+          <span>{MODO_SERVIDOR ? textos.servidor.aviso : textos.app.aviso}</span>
         </div>
       </footer>
     </div>

@@ -137,6 +137,20 @@ El panel de Supabase queda en `http://127.0.0.1:54323`. Lo que ya garantiza la b
 - La libreta es de solo agregar: lo registrado no se edita ni se borra. Tachar cuesta el XP que
   fija el curso, en el momento.
 - Los eventos de investigación quedan con el seudónimo y se dejan de registrar si la persona se opone.
+- El docente abre la inscripción de su curso y obtiene un código; cada estudiante se inscribe con él.
+  El código anterior deja de servir al cambiarlo, y ninguno sirve con la inscripción cerrada.
+
+### Jugar con cuentas
+
+```bash
+pnpm db:start
+pnpm dev:servidor   # el juego con ingreso por cuenta (.env.servidor); `pnpm dev` sigue siendo la demo
+```
+
+Las cuentas de prueba están en `supabase/seed.sql` (`docente@demo.test`, `camila@demo.test`…). Nadie
+se registra solo. El rol docente lo da el administrador, con la cuenta ya creada:
+`select app.hacer_docente('persona@ejemplo.cl');`. Por ahora el servidor guarda cuentas, cursos,
+cuadrillas e inscripciones; el avance del juego todavía queda en el navegador.
 
 ## Valores verdaderos
 

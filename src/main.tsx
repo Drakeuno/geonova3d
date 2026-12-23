@@ -10,9 +10,12 @@ import '@fontsource/jetbrains-mono/400.css'
 import '@fontsource/jetbrains-mono/600.css'
 import App from './App'
 import { sincronizarPestanas } from './estado/sincronizarPestanas'
+import { MODO_SERVIDOR } from './servidor/cliente'
+import { iniciarCuentas } from './servidor/cuentas'
 import './index.css'
 
 sincronizarPestanas()
+if (MODO_SERVIDOR) void iniciarCuentas()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
