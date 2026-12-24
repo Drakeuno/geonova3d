@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus, RefreshCw, Trophy } from 'lucide-react'
+import { LayoutDashboard, Plus, RefreshCw, Trophy } from 'lucide-react'
 import { Campo } from '@/componentes/cuenta/Campo'
 import {
   abrirInscripcion,
@@ -60,7 +60,6 @@ export default function CursosDocente() {
         </button>
       </div>
       <p className="mt-2 text-tierra-600">{t.bajada}</p>
-      <p className="mt-1 text-sm text-tierra-600">{t.pendiente}</p>
       {error && (
         <p role="alert" className="mt-4 rounded-xl bg-granate-100 p-3 text-granate-700">
           {error}
@@ -81,9 +80,14 @@ function FichaCurso({ curso: c, ocupado, hacer }: { curso: CursoDocente; ocupado
       <h2 id={`curso-${c.id}`} className="text-xl font-bold text-tierra-900">
         {c.nombre} · {c.periodo}
       </h2>
-      <Link to={`/clasificacion?curso=${c.id}`} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-bosque-700 hover:underline">
-        <Trophy size={15} aria-hidden /> {t.clasificacion} <span className="sr-only">{c.nombre}</span>
-      </Link>
+      <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <Link to={`/panel?curso=${c.id}`} className="btn-primario">
+          <LayoutDashboard size={16} aria-hidden /> {t.panel} <span className="sr-only">{c.nombre}</span>
+        </Link>
+        <Link to={`/clasificacion?curso=${c.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-bosque-700 hover:underline">
+          <Trophy size={15} aria-hidden /> {t.clasificacion} <span className="sr-only">{c.nombre}</span>
+        </Link>
+      </div>
 
       <h3 className="mt-4 font-bold text-tierra-900">{t.inscripcion}</h3>
       {c.codigo ? (

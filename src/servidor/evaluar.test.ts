@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import parametrosJson from '../../public/datos/parametros.json'
 import campusJson from '../../public/datos/escenarios/campus-uct.json'
 import conduccionJson from '../../public/datos/escenarios/rural-conduccion.json'
-import { esquemaParametros } from '@/datos/parametros'
+import { esquemaParametros, PIELES_ACTO2, type PielActo2 } from '@/datos/parametros'
 import auditoriaJson from '../../public/datos/auditoria.json'
 import nielolJson from '../../public/datos/escenarios/nielol.json'
 import { esquemaAuditoria, estacionesAuditoria } from '@/datos/auditoria'
@@ -13,6 +13,9 @@ import { rangoDesdeParametros } from '@/motor/lecturas'
 import { corregirEnLineaNueva, registrarFila, registroVacio, tacharCelda, type RegistroLibreta } from '@/motor/libreta'
 import { formatearMm } from '@/motor/numeros'
 import { cotaDeM, desplazamientoDelEvento, prepararSesion } from '@/misiones/m23'
+import { resolverMision, TERRENOS_DEMO, type Solucion } from '@/misiones/solucionDePrueba'
+import { configMision, MISIONES_JUGABLES } from '@/misiones/definiciones'
+import type { IdMisionJugable } from '@/misiones/tipos'
 import { evaluar } from './motorEntregar'
 import { registroDesdeServidor, type FilaServidor } from './formas'
 
@@ -41,10 +44,17 @@ function filas(lecturas: LecturaPlanificada[], cotaPr: number, parte: string, le
     }
   })
 }
-const datos = (mision_id: string, f: FilaServidor[], estado: object = {}, semilla = 424242) => ({
+/** Como lo arma `app.datos_entrega`: la 3.1 y la 3.2 llevan solo los puntos de cota conocida. */
+function terrenoDe(id: IdMisionJugable, piel: PielActo2) {
+  const e = TERRENOS_DEMO.escenario(configMision(id, { piel }).escenario, rango)
+  return id === '3.1' || id === '3.2' ? { escenario: e.escenario, puntos: e.puntos.filter((p) => p.pr) } : e
+}
+const datos = (mision_id: IdMisionJugable, f: FilaServidor[], estado: object = {}, semilla = 424242, piel: PielActo2 | null = null) => ({
   huella: 'x',
   parametros: parametrosJson,
-  intento: { id: 'i1', mision_id, numero: 1, semilla, piel: null, estado, filas: f, borradores: {} },
+  terreno: terrenoDe(mision_id, piel ?? 'red-del-agua'),
+  auditoria: mision_id === '3.1' || mision_id === '3.2' ? auditoriaJson : null,
+  intento: { id: 'i1', mision_id, numero: 1, semilla, piel, estado, filas: f, borradores: {} },
 })
 const lecturas11 = planificarRecorrido(campus, '1.1', rango, crearRng(424242))
 const pr11 = cotaVerdaderaMm(campus, lecturas11[0].punto)
@@ -98,6 +108,26 @@ describe('evaluar una entrega en el servidor', () => {
       expect(r.tipo === 'evaluada' && r.evaluacion.criterios.filter((c) => !c.ok)).toEqual([])
       const otro = { ...formulario, tramo: formulario.tramo === 'A' ? 'B' : 'A' }
       expect(evaluar(datos('2.3', f, { formularios: { A: otro } }, semilla))).toMatchObject({ evaluacion: { aprobada: false, motivo: 'tramo' } })
+    }
+  })
+})
+
+describe('las nueve misiones, bien resueltas y guardadas en la base', () => {
+  const guardada = (sol: Solucion, mision: string) =>
+    sol.libretas.flatMap(({ parte, registro }) =>
+      registro.filas.map((f): FilaServidor => ({
+        id: `${parte}-${f.numero}`, parte: mision === '2.3' ? 'a' : parte, numero: f.numero, estacion: f.estacion, punto: f.punto, tipo: f.tipo, lectura_mm: f.lecturaMm,
+        distancia_m: f.distanciaM, desnivel_mm: f.desnivelMm, cota_mm: f.cotaMm, observaciones: '', corrige_a: null, en: f.numero, tachaduras: [],
+      })),
+    )
+  const casos = MISIONES_JUGABLES.flatMap((id) => (id === '2.1' ? PIELES_ACTO2 : [null]).map((piel) => ({ id, piel })))
+  it.each(casos)('$id ($piel)', ({ id, piel }) => {
+    for (const semilla of [3, 424242, 2_000_000_011]) {
+      const sol = resolverMision(id, semilla, parametros, TERRENOS_DEMO, piel ?? undefined)
+      const estado = { compensacion: sol.compensacion, perfil: sol.perfil, formularios: { [id === '2.3' ? 'A' : '_']: sol.formulario } }
+      const r = evaluar(datos(id, guardada(sol, id), estado, semilla, piel))
+      expect(r.tipo === 'bloqueada' ? r.motivos : r.evaluacion.criterios.filter((c) => !c.ok)).toEqual([])
+      expect(r).toMatchObject({ evaluacionDocente: id === '3.2' || id === '3.3' })
     }
   })
 })

@@ -1,7 +1,7 @@
--- Ayudas entre compañeros, veredictos de la comisión y analítica de investigación seudonimizada.
+-- Ayudas entre compañeros y analítica de investigación seudonimizada.
 begin;
 \ir ayudantes.inc
-select plan(16);
+select plan(12);
 
 select pruebas.crear_cuenta('Claudio Gil', 'docente') as gil \gset
 select pruebas.crear_cuenta('Otra Docente', 'docente') as otra \gset
@@ -43,23 +43,8 @@ select lives_ok(format($$ update app.ayudas set aceptada_en = '2000-01-01' where
 select cmp_ok((select aceptada_en from app.ayudas where id = :'ayuda'), '>', '2026-01-01'::timestamptz, 'con la hora del servidor');
 select throws_ok(format($$ update app.ayudas set aceptada_en = now() where id = %L $$, :'ayuda'), '23514', null, 'se acepta una sola vez');
 
--- Comisión -----------------------------------------------------------------------------------
+-- La comisión se prueba en 08_docente_test.sql.
 select pruebas.salir();
-select (app.crear_intento(:'curso', :'camila', '3.3')).id as intento33 \gset
-insert into app.evaluaciones (intento_id, aprobada, en_comision, resultado) values (:'intento33', true, true, '{}');
-select id as evaluacion from app.evaluaciones where intento_id = :'intento33' \gset
-
-select pruebas.entrar(:'camila');
-select throws_ok(format($$ insert into app.veredictos (evaluacion_id, aprobada, votos_favor, votos_contra, evaluadores) values (%L, true, 3, 0, '[]') $$, :'evaluacion'),
-  '42501', null, 'el estudiante no se da el veredicto');
-select pruebas.entrar(:'otra');
-select throws_ok(format($$ insert into app.veredictos (evaluacion_id, aprobada, votos_favor, votos_contra, evaluadores) values (%L, true, 3, 0, '[]') $$, :'evaluacion'),
-  '42501', null, 'la docente de otro curso no da el veredicto');
-select pruebas.entrar(:'gil');
-select lives_ok(format($$ insert into app.veredictos (evaluacion_id, aprobada, votos_favor, votos_contra, evaluadores) values (%L, true, 2, 1, '[]') $$, :'evaluacion'),
-  'su docente registra el veredicto');
-select throws_ok(format($$ update app.veredictos set aprobada = false where evaluacion_id = %L $$, :'evaluacion'),
-  '42501', null, 'el veredicto no se edita');
 
 -- Investigación ------------------------------------------------------------------------------
 select pruebas.entrar(:'camila');

@@ -31,4 +31,9 @@ describe('curso real', () => {
       [false, { tipo: 'en', mision: '1.3' }], [true, { tipo: 'en', mision: '1.2' }], [false, { tipo: 'en', mision: '1.3' }],
     ])
   })
+  it('para el docente, quien no tiene cuadrilla se ve aparte y no entra a la clasificación', () => {
+    const d = cursoReal(avance, null, { conSinCuadrilla: true })
+    expect(d.cuadrillas.map((q) => [q.nombre, q.integrantes.length])).toEqual([['Cuadrilla 1', 3], ['Cuadrilla 2', 1], ['Sin cuadrilla', 1]])
+    expect(d.clasificacion.map((f) => f.nombre)).toEqual(['Cuadrilla 1', 'Cuadrilla 2'])
+  })
 })

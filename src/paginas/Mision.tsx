@@ -169,7 +169,7 @@ function Cargar({ tramo, ...p }: PropsCarga & { tramo: Tramo | null }) {
     if (fijarPiel) actualizarIntento(p.usuario.id, p.id, { piel: opciones.piel })
   }, [fijarPiel, actualizarIntento, p.usuario.id, p.id, opciones.piel])
   const config = configMision(p.id, opciones)
-  const { escenario, error } = useEscenario(config.escenario)
+  const { escenario, error } = useEscenario(config.escenario, p.id)
   const { dialogos, error: errorDialogos } = useDialogos()
   if (error || errorDialogos) {
     return (
@@ -220,7 +220,7 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
   )
 
   // 3.1 y 3.2: la tabla de la contratista (la de este intento, o la que se corrigió en la 3.1).
-  const { datos: datosAuditoria } = useDatosAuditoria(config.etapa === 'auditoria' || config.etapa === 'asamblea')
+  const { datos: datosAuditoria } = useDatosAuditoria(config.etapa === 'auditoria' || config.etapa === 'asamblea', id, config.escenario)
   const auditoria = useMemo(
     () =>
       config.etapa === 'auditoria' && datosAuditoria

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import parametrosJson from '../../public/datos/parametros.json'
 import { MISIONES } from '@/datos/misiones'
+import { CAMPOS_EDITABLES } from '@/datos/configuracion'
+import { PIELES_ACTO2 } from '@/datos/parametros'
+import { configMision, MISIONES_JUGABLES } from '@/misiones/definiciones'
 
 // La base de datos (fase B) guarda su propia copia de los parámetros y del orden de las misiones,
 // porque el servidor los usa para el XP y para abrir misiones. Esta prueba avisa si la copia de las
@@ -29,5 +32,23 @@ describe('copias del juego en la base de datos', () => {
   it('las misiones están en el mismo orden que en el juego', () => {
     const ids = [...entreMarcas('misiones').matchAll(/'(\d\.\d)'/g)].map((m) => m[1])
     expect(ids).toEqual(MISIONES.map((m) => m.id))
+  })
+
+  const jsonEntre = (marca: string) => JSON.parse(entreMarcas(marca).match(/'(\{[\s\S]*\})'::jsonb/)![1])
+
+  it('cada misión usa el mismo terreno que en el juego', () => {
+    const esperado = Object.fromEntries(
+      MISIONES_JUGABLES.map((id) => {
+        const de = (piel: (typeof PIELES_ACTO2)[number]) => configMision(id, { piel }).escenario
+        return [id, id === '2.1' ? Object.fromEntries(PIELES_ACTO2.map((p) => [p, de(p)])) : de('red-del-agua')]
+      }),
+    )
+    expect(jsonEntre('terrenos')).toEqual(esperado)
+  })
+
+  it('la base acepta los mismos ajustes que ofrece el panel docente', () => {
+    expect(jsonEntre('editables')).toEqual(
+      Object.fromEntries(CAMPOS_EDITABLES.map((c) => [c.ruta, c.tipo === 'opcion' ? [...c.opciones] : [c.min, c.max, c.entero ?? false]])),
+    )
   })
 })

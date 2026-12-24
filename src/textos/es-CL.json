@@ -887,7 +887,8 @@
     "veredictoAprobada": "Aprobada: {favor} de {total} votos a favor{desempate}.",
     "veredictoRechazada": "No aprobada: {favor} de {total} votos a favor{desempate}.",
     "faltanPuntajes": "Faltan puntajes para el veredicto.",
-    "registrar": "Registrar veredicto"
+    "registrar": "Registrar veredicto",
+    "muyGrande": "El archivo pesa más de {mb} MB. Sube una versión más liviana o el acta de la defensa."
   },
   "insignias": {
     "titulo": "Mis insignias",
@@ -1266,7 +1267,6 @@
     "cursos": {
       "titulo": "Mis cursos",
       "bajada": "Crea un curso, comparte su código para que se inscriban y reparte a los estudiantes en cuadrillas de 3 a 4.",
-      "pendiente": "El seguimiento, la comisión y la configuración con datos reales llegan en la próxima etapa. Hasta entonces, las defensas de la 3.2 y la 3.3 quedan en espera.",
       "nuevo": "Nuevo curso",
       "nombre": "Nombre del curso",
       "periodo": "Período",
@@ -1287,7 +1287,19 @@
       "cuadrillaDe": "Cuadrilla de {nombre}",
       "sinCuadrilla": "Sin cuadrilla",
       "integrantes": "{nombre}: {n}",
-      "fueraDeRango": "{nombre}: {n} (lo previsto es 3 a 4)"
+      "fueraDeRango": "{nombre}: {n} (lo previsto es 3 a 4)",
+      "panel": "Panel del curso"
+    },
+    "panel": {
+      "seguimiento": "Dónde va cada integrante en cada misión, con sus entregas fallidas. Solo lo ven los docentes del curso.",
+      "todasAbiertas": "Abre todas las misiones a los estudiantes de este curso, sin jugarlas en orden.",
+      "configuracion": "Parámetros de la §11 de la especificación. Lo que ajustes aquí vale solo para este curso y rige para las entregas que se evalúen desde ahora.",
+      "notas": [
+        "El XP ya otorgado no cambia.",
+        "El XP de una defensa se fija cuando el estudiante la pide, no al dar el veredicto.",
+        "La piel del Acto 2 rige desde el próximo intento de la 2.1: la libreta en curso sigue en su terreno."
+      ],
+      "orden": "Orden de las misiones"
     }
   }
 }

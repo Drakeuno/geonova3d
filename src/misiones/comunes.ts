@@ -26,6 +26,13 @@ export const TOLERANCIA_DISTANCIA_M = 0.05
 
 const describirVisada = (l: LecturaPlanificada) => rellenar(t.visada, { tipo: l.tipo, punto: l.punto, estacion: l.estacion })
 
+/** Resultado de la votación de la comisión (3.2 y 3.3), como se le muestra al estudiante. */
+export const criterioComision = (v: { aprobada: boolean; favor: number; contra: number; desempate: boolean }): Criterio => ({
+  id: 'comision',
+  ok: v.aprobada,
+  texto: rellenar(v.aprobada ? t.comision.aprobada : t.comision.rechazada, { favor: v.favor, total: v.favor + v.contra, desempate: v.desempate ? t.comision.desempate : '' }),
+})
+
 /** Motivos por los que la libreta todavía no se puede entregar. No cuentan como entrega fallida. */
 export function bloqueosLibreta(registro: RegistroLibreta, modo: ModoCalculo, lecturas: LecturaPlanificada[]): string[] {
   const { vigentes } = calcularRegistro(registro)

@@ -20,6 +20,7 @@ const Mision = lazy(() => import('@/paginas/Mision'))
 // Solo con servidor.
 const MiCurso = lazy(() => import('@/paginas/MiCurso'))
 const CursosDocente = lazy(() => import('@/paginas/CursosDocente'))
+const PanelCurso = lazy(() => import('@/paginas/PanelCurso'))
 
 /** `sinCurso`: también para quien aún no se inscribe en un curso (solo pasa con servidor). */
 function SoloRol({ rol, sinCurso = false, children }: { rol: Rol; sinCurso?: boolean; children: ReactNode }) {
@@ -37,6 +38,13 @@ function ConSesion({ children }: { children: ReactNode }) {
   // Con servidor hace falta un curso: el propio, o el que elige el docente desde Mis cursos.
   const sinCurso = MODO_SERVIDOR && (usuario.rol === 'docente' ? !parametros.get('curso') : !usuario.curso)
   return sinCurso ? <Navigate to={rutaInicial(usuario)} replace /> : <>{children}</>
+}
+
+/** Con servidor: la lista de cursos, o el panel del que se elige (`?curso=`). */
+function PanelServidor() {
+  const [parametros] = useSearchParams()
+  const curso = parametros.get('curso')
+  return curso ? <PanelCurso key={curso} /> : <CursosDocente />
 }
 
 function SoloSinSesion() {
@@ -84,7 +92,7 @@ export default function App() {
         {MODO_SERVIDOR ? (
           <>
             <Route path="/curso" element={<SoloRol rol="estudiante" sinCurso><Suspense><MiCurso /></Suspense></SoloRol>} />
-            <Route path="/panel" element={<SoloRol rol="docente"><Suspense><CursosDocente /></Suspense></SoloRol>} />
+            <Route path="/panel" element={<SoloRol rol="docente"><Suspense><PanelServidor /></Suspense></SoloRol>} />
           </>
         ) : (
           <Route path="/panel" element={<SoloRol rol="docente"><PanelDocente /></SoloRol>} />

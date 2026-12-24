@@ -13,7 +13,7 @@ import { obtenerCliente } from './cliente'
 // Cuadrilla y clasificación del curso real. La base entrega solo el resumen de cada persona (XP total y
 // misiones aprobadas); aquí se arma la misma forma que usa la demo, para que las páginas sean las mismas.
 
-const esquemaAvance = z.object({
+export const esquemaAvance = z.object({
   cuadrillas: z.array(z.object({ id: z.string(), nombre: z.string() })),
   estudiantes: z.array(z.object({ id: z.string(), nombre: z.string(), cuadrilla_id: z.string().nullable(), xp: z.number(), aprobadas: z.array(z.string()) })),
   grupales: z.array(
@@ -31,10 +31,15 @@ const ORDEN = MISIONES.map((m) => m.id)
 const esGrupal = (id: string) => MISIONES.find((m) => m.id === id)?.insignia.grupal ?? false
 const INTEGRADOR = MISIONES.find((m) => m.nivelXp === 'integrador')?.id
 
-/** Las ayudas entre estudiantes reales llegan en la B5: hasta entonces, nadie suma por ellas. */
-export function cursoReal(a: AvanceCurso, yo: string | null): Curso {
-  const cuadrillas = a.cuadrillas.flatMap((q): CuadrillaCurso[] => {
-    const personas = a.estudiantes.filter((e) => e.cuadrilla_id === q.id)
+const SIN_CUADRILLA = { id: '', nombre: textos.servidor.cursos.sinCuadrilla }
+
+/**
+ * Las ayudas entre estudiantes reales llegan en la B5: hasta entonces, nadie suma por ellas.
+ * `conSinCuadrilla`: agrega al final a quienes aún no tienen cuadrilla (no entran a la clasificación).
+ */
+export function cursoReal(a: AvanceCurso, yo: string | null, { conSinCuadrilla = false } = {}): Curso {
+  const cuadrillas = [...a.cuadrillas, ...(conSinCuadrilla ? [SIN_CUADRILLA] : [])].flatMap((q): CuadrillaCurso[] => {
+    const personas = a.estudiantes.filter((e) => (e.cuadrilla_id ?? SIN_CUADRILLA.id) === q.id)
     if (!personas.length) return []
     const deGrupo = a.grupales.filter((g) => g.cuadrilla_id === q.id)
     const grupales = ORDEN.filter((id) => deGrupo.some((g) => g.mision_id === id))
@@ -76,7 +81,7 @@ export function cursoReal(a: AvanceCurso, yo: string | null): Curso {
   return {
     cuadrillas,
     clasificacion: clasificar(
-      cuadrillas.map((c) => ({ id: c.id, nombre: c.nombre, puntos: c.puntos, misionesCompletadas: c.completadas.length, insignias: c.insigniasPorIntegrante, precisionNielolPct: c.precisionNielolPct })),
+      cuadrillas.filter((c) => c.id !== SIN_CUADRILLA.id).map((c) => ({ id: c.id, nombre: c.nombre, puntos: c.puntos, misionesCompletadas: c.completadas.length, insignias: c.insigniasPorIntegrante, precisionNielolPct: c.precisionNielolPct })),
     ),
     ayudas: {},
   }

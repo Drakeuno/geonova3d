@@ -1,7 +1,5 @@
 import { AlertCircle, Check, Circle, CircleDot, Download, Hourglass, ListChecks, Minus, RotateCcw, type LucideIcon } from 'lucide-react'
 import { MISIONES } from '@/datos/misiones'
-import { useCurso } from '@/estado/cuadrillas'
-import { useViaje } from '@/estado/viaje'
 import type { CuadrillaCurso, Curso } from '@/motor/cuadrillas'
 import { alertas, celda, type EstadoCelda } from '@/motor/seguimiento'
 import type { Viaje } from '@/motor/progreso'
@@ -29,17 +27,16 @@ const ICONO: Record<EstadoCelda, [LucideIcon, string]> = {
   pendiente: [Minus, 'text-tierra-400'],
 }
 
-export function Seguimiento({ fallasAntesDePista, onIrComision }: { fallasAntesDePista: number; onIrComision: () => void }) {
-  const { curso, error } = useCurso()
-  const viajes = useViaje((s) => s.viajes)
-  if (error)
-    return (
-      <p role="alert" className="rounded-xl bg-granate-100 p-3 text-granate-700">
-        {textos.cuadrilla.error}: {error}
-      </p>
-    )
-  if (!curso) return <p className="text-tierra-600">{t.cargando}</p>
+interface Props {
+  curso: Curso
+  viajes: Record<string, Viaje>
+  fallasAntesDePista: number
+  onIrComision: () => void
+  /** Curso con cuentas: sin compañeros simulados y, hasta la B5, sin ayudas. */
+  real?: boolean
+}
 
+export function Seguimiento({ curso, viajes, fallasAntesDePista, onIrComision, real = false }: Props) {
   const avisos = alertas(curso, MISIONES, viajes, fallasAntesDePista)
   const cuenta = (m: string) => avisos.filter((a) => a.motivo === m).length
   const estudiantes = curso.cuadrillas.reduce((s, c) => s + c.integrantes.length, 0)
@@ -52,9 +49,9 @@ export function Seguimiento({ fallasAntesDePista, onIrComision }: { fallasAntesD
           <h2 id="titulo-seguimiento" className="text-xl font-bold text-tierra-900">
             {t.titulo}
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-tierra-600">{t.bajada}</p>
+          <p className="mt-1 max-w-3xl text-sm text-tierra-600">{real ? textos.servidor.panel.seguimiento : t.bajada}</p>
         </div>
-        <button type="button" className="btn-neutro" onClick={() => exportar(curso, viajes)}>
+        <button type="button" className="btn-neutro" onClick={() => exportar(curso, viajes, real)}>
           <Download size={15} aria-hidden /> {t.descargar}
         </button>
       </div>
@@ -64,7 +61,7 @@ export function Seguimiento({ fallasAntesDePista, onIrComision }: { fallasAntesD
         <li className="chip bg-tierra-100 text-tierra-800">{rellenar(t.resumen.estudiantes, { n: estudiantes })}</li>
         <li className="chip bg-buey-100 text-buey-800">{rellenar(t.resumen.defensas, { n: cuenta('defensa') })}</li>
         <li className="chip bg-granate-100 text-granate-700">{rellenar(t.resumen.pistas, { n: cuenta('pista') })}</li>
-        <li className="chip bg-granate-100 text-granate-700">{rellenar(t.resumen.atascados, { n: cuenta('atascado') })}</li>
+        {!real && <li className="chip bg-granate-100 text-granate-700">{rellenar(t.resumen.atascados, { n: cuenta('atascado') })}</li>}
       </ul>
 
       <div className="card mt-4 p-4">
@@ -95,14 +92,20 @@ export function Seguimiento({ fallasAntesDePista, onIrComision }: { fallasAntesD
 
       <div className="mt-4 space-y-4">
         {curso.clasificacion.map((f, i) => (
-          <TablaCuadrilla key={f.id} cuadrilla={curso.cuadrillas.find((c) => c.id === f.id)!} posicion={i + 1} total={curso.clasificacion.length} viajes={viajes} />
+          <TablaCuadrilla key={f.id} cuadrilla={curso.cuadrillas.find((c) => c.id === f.id)!} posicion={i + 1} total={curso.clasificacion.length} viajes={viajes} real={real} />
         ))}
+        {/* Quienes aún no tienen cuadrilla no entran a la clasificación, pero sí se siguen. */}
+        {curso.cuadrillas
+          .filter((c) => !curso.clasificacion.some((f) => f.id === c.id))
+          .map((c) => (
+            <TablaCuadrilla key={c.id} cuadrilla={c} posicion={null} total={0} viajes={viajes} real={real} />
+          ))}
       </div>
 
       <div className="mt-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-tierra-600">{t.leyenda}</p>
         <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-tierra-700">
-          {(Object.keys(ICONO) as EstadoCelda[]).map((e) => {
+          {(Object.keys(ICONO) as EstadoCelda[]).filter((e) => !real || e !== 'atascado').map((e) => {
             const [Icono, color] = ICONO[e]
             return (
               <li key={e} className="flex items-center gap-1">
@@ -116,13 +119,17 @@ export function Seguimiento({ fallasAntesDePista, onIrComision }: { fallasAntesD
   )
 }
 
-function TablaCuadrilla({ cuadrilla: c, posicion, total, viajes }: { cuadrilla: CuadrillaCurso; posicion: number; total: number; viajes: Record<string, Viaje> }) {
+function TablaCuadrilla({ cuadrilla: c, posicion, total, viajes, real }: { cuadrilla: CuadrillaCurso; posicion: number | null; total: number; viajes: Record<string, Viaje>; real: boolean }) {
   return (
     <div className="card overflow-hidden">
       <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-tierra-200 bg-tierra-100/60 px-4 py-2.5">
         <h3 className="text-lg font-bold text-tierra-900">{c.nombre}</h3>
-        <span className="text-sm text-tierra-700">{rellenar(t.puntos, { puntos: xp(c.puntos), posicion, total })}</span>
-        <span className="text-sm text-tierra-700">{rellenar(t.completadas, { n: c.completadas.length, total: MISIONES.length })}</span>
+        {posicion !== null && (
+          <>
+            <span className="text-sm text-tierra-700">{rellenar(t.puntos, { puntos: xp(c.puntos), posicion, total })}</span>
+            <span className="text-sm text-tierra-700">{rellenar(t.completadas, { n: c.completadas.length, total: MISIONES.length })}</span>
+          </>
+        )}
         {c.precisionNielolPct !== null && <span className="text-sm text-tierra-700">{rellenar(t.precision, { pct: formatearNumero(c.precisionNielolPct, 0) })}</span>}
       </header>
       <Desplazable etiqueta={textos.zonas.seguimiento}>
@@ -135,7 +142,7 @@ function TablaCuadrilla({ cuadrilla: c, posicion, total, viajes }: { cuadrilla: 
             ))}
             <col className="w-20" />
             <col className="w-20" />
-            <col className="w-20" />
+            {!real && <col className="w-20" />}
           </colgroup>
           <thead>
             <tr className="border-b border-tierra-200 text-xs uppercase tracking-wide text-tierra-600">
@@ -153,9 +160,11 @@ function TablaCuadrilla({ cuadrilla: c, posicion, total, viajes }: { cuadrilla: 
               <th scope="col" className="px-2 py-2 text-center">
                 {t.insignias}
               </th>
-              <th scope="col" className="px-4 py-2 text-center">
-                {t.ayudo}
-              </th>
+              {!real && (
+                <th scope="col" className="px-4 py-2 text-center">
+                  {t.ayudo}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody className="divide-y divide-tierra-100">
@@ -166,7 +175,7 @@ function TablaCuadrilla({ cuadrilla: c, posicion, total, viajes }: { cuadrilla: 
                     <Avatar nombre={i.nombre} destacado={i.jugador} />
                     <span className="leading-tight">
                       <span className="block font-semibold text-tierra-900">{i.nombre}</span>
-                      {!i.jugador && <span className="block text-xs text-tierra-600">{t.simulado}</span>}
+                      {!real && !i.jugador && <span className="block text-xs text-tierra-600">{t.simulado}</span>}
                     </span>
                   </span>
                 </th>
@@ -186,7 +195,7 @@ function TablaCuadrilla({ cuadrilla: c, posicion, total, viajes }: { cuadrilla: 
                 })}
                 <td className="px-2 py-2 text-right font-mono font-semibold">{xp(i.xp)}</td>
                 <td className="px-2 py-2 text-center font-mono">{contarInsignias(i).n}</td>
-                <td className="px-4 py-2 text-center font-mono">{i.ayudados}</td>
+                {!real && <td className="px-4 py-2 text-center font-mono">{i.ayudados}</td>}
               </tr>
             ))}
           </tbody>
@@ -196,18 +205,20 @@ function TablaCuadrilla({ cuadrilla: c, posicion, total, viajes }: { cuadrilla: 
   )
 }
 
-function exportar(curso: Curso, viajes: Record<string, Viaje>) {
+function exportar(curso: Curso, viajes: Record<string, Viaje>, real: boolean) {
   const c = t.csv
-  const cabecera = [c.cuadrilla, c.integrante, c.simulado, c.xp, c.insignias, c.aprobadas, c.ayudados, c.puntosCuadrilla, ...MISIONES.map((m) => rellenar(c.mision, { id: m.id }))]
+  /** Columnas que solo tienen sentido en la demo. */
+  const demo = <T,>(v: T) => (real ? [] : [v])
+  const cabecera = [c.cuadrilla, c.integrante, ...demo(c.simulado), c.xp, c.insignias, c.aprobadas, ...demo(c.ayudados), c.puntosCuadrilla, ...MISIONES.map((m) => rellenar(c.mision, { id: m.id }))]
   const filas = curso.cuadrillas.flatMap((q) =>
     q.integrantes.map((i) => [
       q.nombre,
       i.nombre,
-      i.jugador ? c.no : c.si,
+      ...demo(i.jugador ? c.no : c.si),
       i.xp,
       contarInsignias(i).n,
       i.insignias.length,
-      i.ayudados,
+      ...demo(i.ayudados),
       q.puntos,
       ...MISIONES.map((m) => {
         const { estado, fallas } = celda(i, q, m, viajes[i.id])

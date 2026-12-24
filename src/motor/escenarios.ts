@@ -65,7 +65,8 @@ const esquemaElemento = z.discriminatedUnion('tipo', [
 export const esquemaEscenario = z.object({
   escenario: z.string().min(1),
   nombre: z.string().optional(),
-  puntos: z.array(esquemaPunto).min(2),
+  /** Al menos uno: la 3.1 y la 3.2, sin trabajo de terreno, reciben solo los de cota conocida. */
+  puntos: z.array(esquemaPunto).min(1),
   aristas: z.array(esquemaArista).default([]),
   sendero: z.object({ eje: z.array(z.string()).min(2), estacionamiento_m: z.number().positive() }).optional(),
   recorridos: z.array(esquemaRecorrido).default([]),

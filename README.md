@@ -164,9 +164,28 @@ hasta cerrar la pestaña:
 - La cuadrilla y la clasificación usan datos reales. De los compañeros se ve el nombre, el XP total
   y las misiones aprobadas, no sus fallas. Una misión grupal vale una vez por cuadrilla.
 
-Todavía no están con cuentas: el veredicto de la comisión (la 3.2 y la 3.3 quedan «en evaluación»),
-el seguimiento y la configuración del docente, las ayudas y la 2.3 entre estudiantes reales (se juega
-con la cuadrilla simulada). Los terrenos aún se descargan con el sitio.
+- **Panel por curso.** Desde «Mis cursos», el docente abre el seguimiento, la comisión y la
+  configuración de ese curso. La base revisa que cada ajuste esté en su rango.
+- **Comisión (3.2 y 3.3).** El docente sube la evidencia (hasta 50 MB) y la rúbrica; el resultado lo
+  calcula la base y no se edita. El estudiante ve los votos; la evidencia, solo los docentes del curso.
+  El XP de la defensa queda fijado cuando el estudiante la pide.
+
+Todavía no están con cuentas las ayudas ni la 2.3 entre estudiantes reales: se juega con la cuadrilla
+simulada.
+
+#### Terrenos con cuentas
+
+Los terrenos de `public/datos` son los de la demo, y cualquiera puede leer sus cotas. Con cuentas se usan
+otros: `pnpm terrenos` genera una variante con otras cotas en `supabase/privado/`, que **no se sube al
+repositorio** (`db:start` y `db:reset` la crean si falta y la cargan). Ahí mismo queda `valores.md`, con
+las respuestas para el docente.
+
+- El sitio con cuentas se publica sin terrenos de misión ni datos de la auditoría. El servidor entrega el
+  terreno de una misión solo a quien ya la abrió.
+- Una vez que hay intentos, los terrenos no se pueden cambiar: dejarían sin sentido las libretas en curso.
+  `node scripts/terrenos.mjs --nuevos` genera otros antes de abrir un curso.
+- Límite conocido: para dibujar el terreno, el navegador recibe las cotas de la misión abierta. Quien sepa
+  programar podría leerlas ahí; el servidor revisa igual la libreta completa.
 
 El motor que usa la función se genera con `pnpm funciones` (`db:start` ya lo hace). Hay que repetirlo
 después de cambiar `src/motor`, `src/misiones` o `public/datos`.

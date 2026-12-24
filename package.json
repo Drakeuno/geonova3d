@@ -9,14 +9,15 @@
     "dev:servidor": "vite --mode servidor",
     "build": "vite build",
     "preview": "vite preview",
+    "terrenos": "node scripts/terrenos.mjs",
     "funciones": "vite build -c vite.funciones.config.ts --logLevel warn",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:start": "pnpm funciones && supabase start -x realtime,storage-api,imgproxy,mailpit,logflare,vector,supavisor",
+    "db:start": "pnpm terrenos && pnpm funciones && supabase start -x realtime,imgproxy,mailpit,logflare,vector,supavisor",
     "db:stop": "supabase stop",
     "db:status": "supabase status",
-    "db:reset": "supabase db reset",
+    "db:reset": "pnpm terrenos && supabase db reset",
     "db:test": "supabase test db"
   },
   "dependencies": {

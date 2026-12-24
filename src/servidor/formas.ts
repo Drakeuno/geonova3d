@@ -3,6 +3,7 @@ import { TIPOS_MOVIMIENTO, type MovimientoXp } from '@/motor/puntaje'
 import type { DatosFila, FilaLibreta, RegistroLibreta } from '@/motor/libreta'
 import type { Burbuja } from '@/motor/burbuja'
 import { PIELES_ACTO2 } from '@/datos/parametros'
+import type { Viaje } from '@/motor/progreso'
 import { perfilVacio, type EntradasPerfil } from '@/misiones/tipos'
 
 // Forma de lo que entrega la base (supabase/migrations/…_viaje_en_el_servidor.sql) y su paso a los
@@ -61,6 +62,18 @@ export type IntentoServidor = z.infer<typeof esquemaIntento>
 export const esquemaMovimiento = z
   .object({ tipo: z.enum(TIPOS_MOVIMIENTO), xp: entero, ambito: z.enum(['individual', 'cuadrilla']), mision_id: texto.nullish() })
   .transform(({ mision_id, ...m }): MovimientoXp => ({ ...m, ...(mision_id && { misionId: mision_id }) }))
+
+/** Avance de una persona en una misión. */
+export const esquemaProgreso = z.object({
+  estado: z.enum(['bloqueada', 'disponible', 'en_curso', 'en_evaluacion', 'aprobada', 'a_reintentar']),
+  fallas: z.number(),
+  aprobada_en: z.number().nullable(),
+})
+export const viajeDeAvance = (avance: Record<string, z.infer<typeof esquemaProgreso>>): Viaje =>
+  Object.fromEntries(Object.entries(avance).map(([id, a]) => [id, { estado: a.estado, fallas: a.fallas, aprobadaEn: a.aprobada_en }]))
+
+export const esquemaCriterio = z.object({ id: texto, ok: z.boolean(), texto })
+export const esquemaVeredicto = z.object({ aprobada: z.boolean(), favor: entero, contra: entero, desempate: z.boolean() })
 
 /** Identificador de una fila dentro de su libreta: el mismo que le pone `motor/libreta.ts`. */
 export const idLocal = (numero: number) => `f${numero}`

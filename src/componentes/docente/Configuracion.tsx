@@ -22,6 +22,9 @@ interface Props {
   ajustesInvalidos: boolean
   /** Resultado de la última acción (guardar o restablecer); lo lleva el panel porque el formulario se rearma. */
   aviso: string | null
+  /** Con cuentas, dónde se guarda y a quién afecta es otro texto. */
+  bajada?: string
+  notas?: string[]
   onEditar: () => void
   onGuardar: (ajustes: Ajustes) => void
   onRestablecer: () => void
@@ -32,7 +35,7 @@ const iguales = (a: Ajustes, b: Ajustes) => {
   return ka.length === Object.keys(b).length && ka.every((k) => a[k] === b[k])
 }
 
-export function Configuracion({ base, ajustes, ajustesInvalidos, aviso, onEditar, onGuardar, onRestablecer }: Props) {
+export function Configuracion({ base, ajustes, ajustesInvalidos, aviso, bajada = t.bajada, notas = t.notas, onEditar, onGuardar, onRestablecer }: Props) {
   const inicial = () => Object.fromEntries(CAMPOS_EDITABLES.map((c) => [c.ruta, textoDe(ajustes[c.ruta] ?? valorEn(base, c.ruta))]))
   const [borrador, setBorrador] = useState<Record<string, string>>(inicial)
   const [confirmando, setConfirmando] = useState(false)
@@ -53,9 +56,9 @@ export function Configuracion({ base, ajustes, ajustesInvalidos, aviso, onEditar
           <h2 id="titulo-configuracion" className="text-xl font-bold text-tierra-900">
             {t.titulo}
           </h2>
-          <p className="mt-1 max-w-3xl text-sm text-tierra-600">{t.bajada}</p>
+          <p className="mt-1 max-w-3xl text-sm text-tierra-600">{bajada}</p>
           <ul className="mt-1 list-disc pl-5 text-sm text-tierra-600">
-            {t.notas.map((n) => (
+            {notas.map((n) => (
               <li key={n}>{n}</li>
             ))}
           </ul>

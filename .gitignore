@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.log
 supabase/functions/entregar/motor.generado.js
+# Terrenos con cuentas: traen las respuestas de las misiones.
+supabase/privado/

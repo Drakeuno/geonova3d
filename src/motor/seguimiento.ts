@@ -14,12 +14,14 @@ export interface Celda {
 }
 
 /**
- * Estado de un integrante en una misión. Del jugador sale de su viaje, con las fallas; de un
- * compañero simulado, de lo que aprobó y de dónde va. Las grupales las aprueba la cuadrilla.
+ * Estado de un integrante en una misión. Del jugador (y con cuentas, de todos) sale de su viaje, con las
+ * fallas; de un compañero simulado, de lo que aprobó y de dónde va. Las grupales las aprueba la cuadrilla.
  */
 export function celda(integrante: IntegranteCurso, cuadrilla: CuadrillaCurso, mision: MisionCatalogo, viaje: Viaje | undefined): Celda {
-  const aprobada = mision.insignia.grupal ? cuadrilla.grupales.includes(mision.id) : integrante.aprobadas.includes(mision.id)
-  if (integrante.jugador) {
+  // Con cuentas hay un viaje por integrante, y ninguno es "el jugador": manda siempre su propio avance.
+  const propio = integrante.jugador || viaje !== undefined
+  const aprobada = propio && !integrante.jugador ? false : mision.insignia.grupal ? cuadrilla.grupales.includes(mision.id) : integrante.aprobadas.includes(mision.id)
+  if (propio) {
     const p = viaje?.[mision.id]
     const fallas = p?.fallas ?? 0
     if (aprobada || p?.aprobadaEn != null) return { estado: 'aprobada', fallas }

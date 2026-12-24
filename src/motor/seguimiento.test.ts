@@ -45,6 +45,13 @@ describe('seguimiento por cuadrilla (RF-08)', () => {
     expect(celda(sebastian.integrante, sebastian.cuadrilla, mision('2.3'), undefined).estado).toBe('en_curso')
   })
 
+  it('con cuentas, cada integrante tiene su viaje y ese manda, también en las grupales', () => {
+    const diego = de('c1-diego')
+    const suyo: Viaje = { ...viajeInicial(MISIONES.map((m) => m.id)), '1.1': { estado: 'a_reintentar', fallas: 2, aprobadaEn: null } }
+    expect(celda(diego.integrante, diego.cuadrilla, mision('1.1'), suyo)).toEqual({ estado: 'a_reintentar', fallas: 2 })
+    expect(celda(diego.integrante, diego.cuadrilla, mision('2.3'), suyo).estado).toBe('pendiente')
+  })
+
   it('avisa primero las defensas, luego las pistas y los pedidos de ayuda', () => {
     const conPista: Viaje = { ...viaje, '3.3': { estado: 'a_reintentar', fallas: 2, aprobadaEn: null } }
     const lista = alertas(curso, MISIONES, { 'est-1': conPista }, 2)

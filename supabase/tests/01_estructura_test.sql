@@ -44,8 +44,9 @@ select results_eq(
      where n.nspname in ('app', 'research', 'keys') and has_function_privilege('authenticated', p.oid, 'execute')
      order by 1 $$,
   $$ values ('abrir_inscripcion'), ('avance_curso'), ('cerrar_inscripcion'), ('comenzar_mision'), ('comparte_curso_con'), ('es_docente'), ('es_docente_de'), ('es_docente_del_estudiante'),
-            ('es_estudiante_de'), ('inscribirse'), ('mi_viaje'), ('misiones'), ('nuevo_intento'), ('participa_en'), ('puede_ayudar'),
-            ('puede_dar_veredicto'), ('puede_editar_intento'), ('puede_ver_intento'), ('registrar_evento') $$,
+            ('es_estudiante_de'), ('inscribirse'), ('mi_viaje'), ('misiones'), ('nuevo_intento'), ('panel_curso'), ('participa_en'), ('puede_ayudar'),
+            ('puede_cargar_evidencia'), ('puede_dar_veredicto'), ('puede_editar_intento'), ('puede_ver_evidencia'), ('puede_ver_intento'), ('registrar_evento'),
+            ('registrar_veredicto'), ('terreno_mision') $$,
   'una sesión solo llama las funciones previstas'
 );
 

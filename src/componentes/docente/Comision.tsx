@@ -2,33 +2,52 @@ import { useState } from 'react'
 import { CheckCircle2, Download, Gavel, Upload, XCircle } from 'lucide-react'
 import { MISIONES } from '@/datos/misiones'
 import type { Parametros } from '@/datos/parametros'
-import { USUARIOS_DEMO, type UsuarioDemo } from '@/datos/usuariosDemo'
-import { claveEvidencia, descargarEvidencia, guardarEvidencia } from '@/estado/evidencias'
-import { claveMision, useViaje, type EvaluacionGuardada } from '@/estado/viaje'
-import { CRITERIOS, porcentajeEvaluador, veredictoComision, type Criterio } from '@/motor/evaluacionOral'
+import type { Criterio as CriterioEntrega } from '@/misiones/tipos'
+import { CRITERIOS, porcentajeEvaluador, veredictoComision, type Criterio, type EvaluacionEvaluador, type Veredicto } from '@/motor/evaluacionOral'
 import { formatearNumero } from '@/motor/numeros'
-import { recompensaPorAprobacion } from '@/motor/puntaje'
 import { rellenar } from '@/textos/rellenar'
 import textos from '@/textos/es-CL.json'
 import { Desplazable } from '@/componentes/ui/Desplazable'
 
 // Panel docente: defensas orales de la 3.2 y la 3.3 ante la Comisión de Parques (§5, §14 y CP-07).
 // El docente carga la evidencia y la rúbrica de cada evaluador (4 criterios, 1 a 4); el veredicto
-// sale por mayoría y, si aprueba, otorga la insignia y el XP de la misión.
+// sale por mayoría y, si aprueba, otorga la insignia y el XP de la misión. De dónde salen las defensas y dónde
+// quedan los archivos lo pone cada modo: ComisionDemo (este navegador) o PanelCurso (servidor).
 
 const t = textos.comision
-const DEFENSAS = ['3.2', '3.3'] as const
 
-export function Comision({ parametros }: { parametros: Parametros }) {
-  const { viajes, evaluaciones, intentos } = useViaje()
-  const estudiantes = USUARIOS_DEMO.filter((u) => u.rol === 'estudiante')
-  const pendientes = estudiantes.flatMap((u) => DEFENSAS.filter((m) => viajes[u.id]?.[m]?.estado === 'en_evaluacion').map((m) => ({ u, m })))
-  const resueltas = estudiantes.flatMap((u) =>
-    DEFENSAS.flatMap((m) => {
-      const e = evaluaciones[claveMision(u.id, m)]
-      return e?.veredicto ? [{ u, m, e }] : []
-    }),
-  )
+export interface Defensa {
+  id: string
+  estudiante: string
+  cuadrilla: string
+  misionId: string
+  /** Cuándo se pidió. */
+  en: number
+  criterios: CriterioEntrega[]
+  /** Null: espera a la comisión. `evidencia`: nombre del archivo, si se puede descargar. */
+  veredicto: { aprobada: boolean; favor: number; total: number; evidencia: string | null } | null
+}
+
+export interface RegistroVeredicto {
+  evaluadores: EvaluacionEvaluador[]
+  veredicto: Veredicto
+  archivo: File
+}
+
+interface Props {
+  parametros: Parametros
+  defensas: Defensa[]
+  docente: string
+  /** Tamaño máximo de la evidencia, en bytes. */
+  maximoArchivo?: number
+  /** Devuelve si quedó registrado. */
+  onRegistrar: (d: Defensa, r: RegistroVeredicto) => Promise<boolean>
+  onDescargar: (d: Defensa) => void
+}
+
+export function Comision({ defensas, onDescargar, ...p }: Props) {
+  const pendientes = defensas.filter((d) => !d.veredicto)
+  const resueltas = defensas.filter((d) => d.veredicto)
 
   return (
     <section className="card mt-6 overflow-hidden" aria-labelledby="titulo-comision">
@@ -38,42 +57,27 @@ export function Comision({ parametros }: { parametros: Parametros }) {
           <h2 id="titulo-comision" className="text-lg font-bold text-tierra-900">
             {t.titulo}
           </h2>
-          <p className="text-xs text-tierra-600">{rellenar(t.bajada, { pct: parametros.evaluacionOral.aprobacionMinimaPct })}</p>
+          <p className="text-xs text-tierra-600">{rellenar(t.bajada, { pct: p.parametros.evaluacionOral.aprobacionMinimaPct })}</p>
         </div>
       </header>
       <div className="space-y-5 p-5">
-        {pendientes.length === 0 ? (
-          <p className="text-tierra-600">{t.sinPendientes}</p>
-        ) : (
-          pendientes.map(({ u, m }) => (
-            <FichaDefensa
-              key={`${u.id}:${m}`}
-              usuario={u}
-              misionId={m}
-              evaluacion={evaluaciones[claveMision(u.id, m)]}
-              intento={intentos[claveMision(u.id, m)]?.numero ?? 1}
-              parametros={parametros}
-            />
-          ))
-        )}
+        {pendientes.length === 0 ? <p className="text-tierra-600">{t.sinPendientes}</p> : pendientes.map((d) => <FichaDefensa key={d.id} defensa={d} {...p} />)}
 
         {resueltas.length > 0 && (
           <div>
             <h3 className="font-display font-bold text-tierra-900">{t.historial}</h3>
             <ul className="mt-2 divide-y divide-tierra-100 text-sm">
-              {resueltas.map(({ u, m, e }) => (
-                <li key={`${u.id}:${m}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
-                  {e.veredicto!.aprobada ? <CheckCircle2 size={16} className="text-bosque-700" aria-hidden /> : <XCircle size={16} className="text-granate-600" aria-hidden />}
-                  <span className="font-semibold">{u.nombre}</span>
+              {resueltas.map((d) => (
+                <li key={d.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+                  {d.veredicto!.aprobada ? <CheckCircle2 size={16} className="text-bosque-700" aria-hidden /> : <XCircle size={16} className="text-granate-600" aria-hidden />}
+                  <span className="font-semibold">{d.estudiante}</span>
                   <span>
-                    {m} · {MISIONES.find((x) => x.id === m)?.titulo}
+                    {d.misionId} · {MISIONES.find((x) => x.id === d.misionId)?.titulo}
                   </span>
-                  <span className="text-tierra-600">
-                    {rellenar(t.votos, { favor: e.veredicto!.votosFavor, total: e.veredicto!.votosFavor + e.veredicto!.votosContra })}
-                  </span>
-                  {e.veredicto!.evidencia && (
-                    <button type="button" className="btn-neutro px-2 py-1 text-xs" onClick={() => void descargarEvidencia(claveEvidencia(u.id, m, e.intento))}>
-                      <Download size={14} aria-hidden /> {e.veredicto!.evidencia.nombre}
+                  <span className="text-tierra-600">{rellenar(t.votos, { favor: d.veredicto!.favor, total: d.veredicto!.total })}</span>
+                  {d.veredicto!.evidencia && (
+                    <button type="button" className="btn-neutro px-2 py-1 text-xs" onClick={() => onDescargar(d)}>
+                      <Download size={14} aria-hidden /> <span className="break-all">{d.veredicto!.evidencia}</span>
                     </button>
                   )}
                 </li>
@@ -92,27 +96,13 @@ interface Evaluador {
   puntajes: Partial<Record<Criterio, number>>
 }
 
-function FichaDefensa({
-  usuario,
-  misionId,
-  evaluacion,
-  intento,
-  parametros,
-}: {
-  usuario: UsuarioDemo
-  misionId: string
-  evaluacion: EvaluacionGuardada | undefined
-  intento: number
-  parametros: Parametros
-}) {
-  const registrarVeredicto = useViaje((s) => s.registrarVeredicto)
-  const mision = MISIONES.find((m) => m.id === misionId)!
-  const docente = USUARIOS_DEMO.find((u) => u.rol === 'docente')
+function FichaDefensa({ defensa, docente, parametros, maximoArchivo = Infinity, onRegistrar }: { defensa: Defensa } & Omit<Props, 'defensas' | 'onDescargar'>) {
+  const mision = MISIONES.find((m) => m.id === defensa.misionId)!
   const [archivo, setArchivo] = useState<File | null>(null)
   const [guardando, setGuardando] = useState(false)
   const [evaluadores, setEvaluadores] = useState<Evaluador[]>(() =>
     Array.from({ length: parametros.evaluacionOral.evaluadores }, (_, i) => ({
-      nombre: i === 0 ? rellenar(t.docente, { nombre: docente?.nombre ?? '' }) : rellenar(t.par, { n: i }),
+      nombre: i === 0 ? rellenar(t.docente, { nombre: docente }) : rellenar(t.par, { n: i }),
       esDocente: i === 0,
       puntajes: {},
     })),
@@ -123,43 +113,27 @@ function FichaDefensa({
   const puntuar = (i: number, c: Criterio, v: string) =>
     setEvaluadores(evaluadores.map((e, j) => (j === i ? { ...e, puntajes: { ...e.puntajes, [c]: v ? Number(v) : undefined } } : e)))
 
+  const muyGrande = archivo !== null && archivo.size > maximoArchivo
   const registrar = async () => {
-    if (!veredicto || !archivo || !evaluacion) return
+    if (!veredicto || !archivo || muyGrande) return
     setGuardando(true)
-    await guardarEvidencia(claveEvidencia(usuario.id, misionId, intento), archivo)
-    const total = veredicto.votosFavor + veredicto.votosContra
-    const valores = { favor: veredicto.votosFavor, total, desempate: veredicto.desempateDocente ? textos.entrega.comision.desempate : '' }
-    registrarVeredicto(
-      usuario.id,
-      misionId,
-      {
-        ...veredicto,
-        evaluadores: conPuntajes.map((e) => ({ nombre: e.evaluadorId, esDocente: e.esDocente, puntajes: e.puntajes, porcentaje: porcentajeEvaluador(e) })),
-        evidencia: { nombre: archivo.name, tamano: archivo.size, tipo: archivo.type },
-        en: Date.now(),
-      },
-      {
-        id: 'comision',
-        ok: veredicto.aprobada,
-        texto: rellenar(veredicto.aprobada ? textos.entrega.comision.aprobada : textos.entrega.comision.rechazada, valores),
-      },
-      recompensaPorAprobacion({ mision, ...evaluacion.desempeno }, parametros.xp),
-    )
+    // Si no quedó registrado, los puntajes siguen aquí para intentarlo de nuevo.
+    if (!(await onRegistrar(defensa, { evaluadores: conPuntajes, veredicto, archivo }))) setGuardando(false)
   }
 
   return (
-    <article className="rounded-2xl border border-tierra-200 p-4" aria-label={rellenar(t.defensaDe, { nombre: usuario.nombre, mision: misionId })}>
+    <article className="rounded-2xl border border-tierra-200 p-4" aria-label={rellenar(t.defensaDe, { nombre: defensa.estudiante, mision: defensa.misionId })}>
       <h3 className="font-display text-lg font-bold text-tierra-900">
-        {usuario.nombre} · {misionId} {mision.titulo}
+        {defensa.estudiante} · {defensa.misionId} {mision.titulo}
       </h3>
       <p className="text-sm text-tierra-600">
-        {rellenar(t.solicitud, { cuadrilla: usuario.cuadrilla ?? '', fecha: evaluacion ? new Date(evaluacion.en).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' }) : '' })}
+        {rellenar(t.solicitud, { cuadrilla: defensa.cuadrilla || textos.servidor.cursos.sinCuadrilla, fecha: new Date(defensa.en).toLocaleString('es-CL', { dateStyle: 'short', timeStyle: 'short' }) })}
       </p>
-      {evaluacion && (
+      {defensa.criterios.length > 0 && (
         <details className="mt-2 text-sm">
           <summary className="cursor-pointer font-semibold text-tierra-800">{t.parteAutomatica}</summary>
           <ul className="mt-1 space-y-0.5">
-            {evaluacion.criterios.map((c) => (
+            {defensa.criterios.map((c) => (
               <li key={c.id} className="flex items-start gap-1.5">
                 <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-bosque-700" aria-hidden /> {c.texto}
               </li>
@@ -176,6 +150,11 @@ function FichaDefensa({
         <p className="mt-1 flex items-center gap-1 text-xs text-tierra-600">
           <Upload size={12} aria-hidden /> {archivo ? rellenar(t.archivo, { nombre: archivo.name, kb: formatearNumero(archivo.size / 1024, 0) }) : t.evidenciaAyuda}
         </p>
+        {muyGrande && (
+          <p role="alert" className="mt-1 text-sm font-semibold text-granate-700">
+            {rellenar(t.muyGrande, { mb: formatearNumero(maximoArchivo / 1_048_576, 0) })}
+          </p>
+        )}
       </div>
 
       <Desplazable etiqueta={textos.zonas.rubrica} className="mt-3">
@@ -248,7 +227,7 @@ function FichaDefensa({
               })
             : t.faltanPuntajes}
         </p>
-        <button type="button" className="btn-primario" disabled={!veredicto || !archivo || guardando} onClick={() => void registrar()}>
+        <button type="button" className="btn-primario" disabled={!veredicto || !archivo || muyGrande || guardando} onClick={() => void registrar()}>
           <Gavel size={16} aria-hidden /> {t.registrar}
         </button>
       </div>

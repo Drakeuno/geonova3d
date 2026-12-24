@@ -7,13 +7,15 @@ import { useLibretas } from '@/estado/libretas'
 import { fijarParametrosDelCurso } from '@/estado/parametros'
 import { fijarRespaldo, type Respaldo } from '@/estado/respaldo'
 import { claveMision, intentoVacio, useViaje, type EvaluacionGuardada, type IntentoMision, type Logro } from '@/estado/viaje'
-import { iniciar, type Viaje } from '@/motor/progreso'
+import { iniciar } from '@/motor/progreso'
 import type { RegistroLibreta } from '@/motor/libreta'
+import { criterioComision } from '@/misiones/comunes'
 import type { Evaluacion } from '@/misiones/tipos'
+import textos from '@/textos/es-CL.json'
 import { olvidarAvance } from './avance'
 import { obtenerCliente } from './cliente'
 import { crearCola, type EstadoGuardado, type Resultado } from './cola'
-import { esquemaIntento, esquemaMovimiento, idLocal, parteServidor, registroDesdeServidor, type IntentoServidor } from './formas'
+import { esquemaIntento, esquemaMovimiento, esquemaProgreso, esquemaVeredicto, idLocal, parteServidor, registroDesdeServidor, viajeDeAvance, type IntentoServidor } from './formas'
 
 // El viaje en el servidor (fase B3). Al abrir la cuenta se lee completo y llena los mismos almacenes que
 // usa la demo; después, cada cambio se guarda en la base al momento. La evaluación, el XP y la misión
@@ -52,14 +54,7 @@ let abierto: ViajeAbierto | null = null
 const esquemaViaje = z.object({
   todas_abiertas: z.boolean(),
   parametros: esquemaParametros,
-  avance: z.record(
-    z.string(),
-    z.object({
-      estado: z.enum(['bloqueada', 'disponible', 'en_curso', 'en_evaluacion', 'aprobada', 'a_reintentar']),
-      fallas: z.number(),
-      aprobada_en: z.number().nullable(),
-    }),
-  ),
+  avance: z.record(z.string(), esquemaProgreso),
   intentos: z.array(esquemaIntento),
   evaluaciones: z.array(
     z.object({
@@ -70,6 +65,7 @@ const esquemaViaje = z.object({
       aprobada: z.boolean(),
       resultado: z.custom<Evaluacion>((v) => typeof v === 'object' && v !== null),
       recompensa: z.array(esquemaMovimiento),
+      veredicto: esquemaVeredicto.nullable(),
     }),
   ),
   movimientos: z.array(esquemaMovimiento),
@@ -108,12 +104,14 @@ function aplicar(v: ViajeAbierto, datos: z.infer<typeof esquemaViaje>) {
   for (const e of datos.evaluaciones) {
     const clave = claveMision(uid, e.mision_id)
     // En comisión, la parte automática aprobó: así la muestra la página (estado/viaje.ts, enviarAComision).
-    evaluaciones[clave] = { ...e.resultado, aprobada: e.aprobada || e.en_comision, intento: e.intento, en: e.en, recompensa: e.recompensa, enComision: e.en_comision }
+    const dictamen = e.veredicto && {
+      motivo: e.veredicto.aprobada ? null : 'comision',
+      criterios: [...e.resultado.criterios, criterioComision(e.veredicto)],
+    }
+    evaluaciones[clave] = { ...e.resultado, ...dictamen, aprobada: e.aprobada || e.en_comision, intento: e.intento, en: e.en, recompensa: e.recompensa, enComision: e.en_comision }
     if (e.aprobada) logros[clave] ??= { en: e.en, desempeno: e.resultado.desempeno }
   }
-  const viaje: Viaje = Object.fromEntries(
-    Object.entries(datos.avance).map(([id, a]) => [id, { estado: a.estado, fallas: a.fallas, aprobadaEn: a.aprobada_en }]),
-  )
+  const viaje = viajeDeAvance(datos.avance)
 
   fijarParametrosDelCurso(datos.parametros)
   useViaje.setState({ viajes: { [uid]: viaje }, intentos, evaluaciones, logros, todasAbiertas: datos.todas_abiertas })
@@ -320,6 +318,7 @@ export function cerrarViaje() {
   fijarRespaldo(null)
   fijarParametrosDelCurso(null)
   olvidarAvance()
+  terrenos.clear()
   useGuardado.setState({ estado: 'guardado', rechazo: false })
   useViaje.setState({ viajes: {}, intentos: {}, evaluaciones: {}, logros: {}, todasAbiertas: false })
   useJuego.setState({ movimientos: {}, ayudas: [] })
@@ -341,6 +340,30 @@ export function vigilarConexion() {
     // Pudo seguir en otro computador: al volver, se parte de lo último.
     if (v && document.visibilityState === 'visible' && Date.now() - v.leidoEn > 60_000) void releer(v).catch(() => undefined)
   })
+}
+
+// ── Terreno ─────────────────────────────────────────────────────────────────────────────────────
+
+// Se pide al abrir la misión y se olvida al salir: el sitio no trae ninguno.
+const terrenos = new Map<string, Promise<{ terreno: unknown; auditoria: unknown }>>()
+
+/** Terreno de una misión ya abierta. `escenario`: el que corresponde a la piel del intento. */
+export function terrenoDeMision(mision: string, escenario: string) {
+  const v = abierto
+  if (!v) return Promise.reject(new Error(textos.servidor.errorCarga))
+  const clave = `${mision}:${escenario}`
+  let pedido = terrenos.get(clave)
+  if (!pedido) {
+    pedido = (async () => {
+      const sb = await obtenerCliente()
+      const { data, error } = await sb.rpc('terreno_mision', { p_curso: v.cursoId, p_mision: mision })
+      if (error || !data?.terreno) throw new Error(textos.servidor.errorCarga)
+      return data as { terreno: unknown; auditoria: unknown }
+    })()
+    terrenos.set(clave, pedido)
+    pedido.catch(() => terrenos.delete(clave))
+  }
+  return pedido
 }
 
 // ── Entregar ────────────────────────────────────────────────────────────────────────────────────
