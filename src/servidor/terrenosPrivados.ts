@@ -5,7 +5,7 @@ import { PUNTOS_PEHUEN } from '@/misiones/m21'
 import { prepararAuditoria } from '@/misiones/m31'
 import { resolverMision, type TerrenosDePrueba } from '@/misiones/solucionDePrueba'
 import type { Formulario } from '@/misiones/tipos'
-import { crearRng, type Rng } from '@/motor/azar'
+import type { Rng } from '@/motor/azar'
 import { distanciaEntre, leerEscenario, type Escenario } from '@/motor/escenarios'
 import { rangoDesdeParametros } from '@/motor/lecturas'
 
@@ -45,8 +45,11 @@ function pasanElLimite(e: Escenario, p: Parametros): string | null {
   return todos.some((x) => Math.abs(x.exceso) < x.holgura) ? null : todos.filter((x) => x.exceso > 0).map((x) => x.id).join()
 }
 
-export function variarTerrenos(base: Terrenos, parametros: Parametros, semilla: number): Terrenos {
-  const rng = crearRng(semilla)
+/**
+ * `rng` debe ser azar del sistema, no una semilla: este código es público, y con una semilla bastaría abrir
+ * una misión para despejarla y calcular los demás terrenos.
+ */
+export function variarTerrenos(base: Terrenos, parametros: Parametros, rng: Rng): Terrenos {
   const rango = rangoDesdeParametros(parametros.lectura)
   const originales = Object.fromEntries(Object.entries(base.escenarios).map(([id, json]) => [id, leerEscenario(json, rango)]))
   const auditoriaOriginal = esquemaAuditoria.parse(base.auditoria)

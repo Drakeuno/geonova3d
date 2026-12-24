@@ -21,7 +21,7 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws
 try {
   const { variarTerrenos, tablaDeCotas } = await vite.ssrLoadModule('/src/servidor/terrenosPrivados.ts')
   const { esquemaParametros } = await vite.ssrLoadModule('/src/datos/parametros.ts')
-  const t = variarTerrenos({ escenarios, auditoria: leer('auditoria.json') }, esquemaParametros.parse(leer('parametros.json')), randomInt(2 ** 31))
+  const t = variarTerrenos({ escenarios, auditoria: leer('auditoria.json') }, esquemaParametros.parse(leer('parametros.json')), () => randomInt(2 ** 47) / 2 ** 47)
   mkdirSync(DESTINO, { recursive: true })
   writeFileSync(`${DESTINO}/terrenos.sql`, `-- PRIVADO: contiene las respuestas de las misiones. No se sube al repositorio.\nselect app.cargar_terrenos($json$${JSON.stringify({ ...t.escenarios, auditoria: t.auditoria })}$json$);\n`)
   writeFileSync(`${DESTINO}/valores.md`, `# Cotas verdaderas de los terrenos con cuentas\n\nDocumento reservado del equipo docente: son las respuestas de las misiones.\n\n${tablaDeCotas(t)}`)
