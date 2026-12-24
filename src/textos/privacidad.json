@@ -1,0 +1,199 @@
+{
+  "provisorio": "Texto provisorio: falta la revisión de la Dirección Jurídica y del Comité de Ética. No usar con estudiantes reales.",
+  "enlace": "Privacidad",
+  "misDatos": "Mis datos",
+  "volver": "Volver",
+  "aviso": {
+    "titulo": "Aviso de privacidad",
+    "version": "Versión {version}",
+    "bajada": "Qué guarda GeoNova3D de ti, para qué, quién lo ve y qué puedes hacer.",
+    "finalidades": "Para qué se usan tus datos",
+    "secciones": [
+      {
+        "titulo": "Qué se guarda",
+        "puntos": [
+          "Tu cuenta: nombre, correo institucional, curso y cuadrilla.",
+          "Tu trabajo: lecturas, cálculos, correcciones, respuestas, intentos, resultados y XP, con su fecha y hora.",
+          "Los mensajes de ayuda que envías y recibes.",
+          "En las misiones 3.2 y 3.3, la rúbrica de la comisión y el archivo de evidencia que sube tu docente (por ejemplo, un video de tu defensa).",
+          "Tus decisiones sobre la investigación y la difusión, y tus solicitudes."
+        ]
+      },
+      {
+        "titulo": "Qué no se pide",
+        "puntos": [
+          "RUT, teléfono, dirección, fecha de nacimiento, ubicación, ni datos de salud, origen étnico o situación socioeconómica. Tampoco los escribas en los mensajes ni en las respuestas."
+        ]
+      },
+      {
+        "titulo": "Quién ve tus datos",
+        "puntos": [
+          "Los docentes de tu curso: tu avance, tus fallas, tus libretas, tus mensajes de ayuda y la evidencia de tus defensas.",
+          "Tus compañeros de curso: tu nombre, tu cuadrilla, tu XP, las misiones que aprobaste y los pedidos de ayuda que publiques. No ven tus fallas.",
+          "Quien juegue contigo la misión 2.3: tu libreta y tu diagnóstico de esa misión, desde que ambas cuadrillas anotan M.",
+          "La persona a cargo de la protección de datos: tus solicitudes y la bitácora de accesos.",
+          "Cada vez que un docente abre el panel de tu curso o descarga datos desde la aplicación queda anotado, y puedes verlo en «Mis datos»."
+        ]
+      },
+      {
+        "titulo": "Cuánto tiempo se guardan",
+        "puntos": ["Por definir con la Dirección Jurídica: el plazo que la Universidad fije para conservar evidencia de evaluación."]
+      },
+      {
+        "titulo": "En tu navegador",
+        "puntos": ["Solo quedan tu sesión y lo que falte por guardar, hasta que cierras la pestaña. No hay publicidad ni seguimiento de terceros."]
+      },
+      {
+        "titulo": "Tus derechos",
+        "puntos": [
+          "En «Mis datos» puedes ver y descargar todo lo tuyo, salir de la investigación y retirar la autorización de difusión, al instante y sin dar explicaciones.",
+          "También puedes pedir que se corrijan, se borren o se dejen de usar tus datos. La respuesta llega en un máximo de 30 días corridos, prorrogables una vez por otros 30.",
+          "Ejercer un derecho no afecta tu nota, tu asistencia ni tu acceso al juego.",
+          "Si no quedas conforme, puedes reclamar ante la Agencia de Protección de Datos Personales."
+        ]
+      },
+      {
+        "titulo": "Quién responde",
+        "puntos": ["Por confirmar con la Dirección Jurídica: Universidad Católica de Temuco, Facultad de Ingeniería. Contacto: el docente responsable del PID 2026."]
+      }
+    ]
+  },
+  "finalidades": {
+    "docencia": {
+      "titulo": "Docencia y evaluación",
+      "texto": "Registrar tu avance, evaluarte y ver si necesitas apoyo. Va con tu nombre, como cualquier evaluación.",
+      "base": "Ley 21.719, art. 13 b) y c): obligación legal y contrato de matrícula. No depende de tu autorización."
+    },
+    "investigacion": {
+      "titulo": "Investigación sobre el proyecto",
+      "texto": "Estudiar si esta forma de aprender mejora los resultados. Tus datos salen con un código al azar en vez de tu nombre. Aun así, alguien de tu curso con acceso a tus resultados podría reconocerlos; por eso no se publican cifras de menos de 5 personas.",
+      "base": "Ley 21.719, art. 16 quinquies: fines científicos. Participas salvo que digas que no."
+    },
+    "difusion": {
+      "titulo": "Difusión del proyecto",
+      "texto": "Usar tu nombre, tu imagen o una cita tuya en presentaciones o publicaciones. Lo ya publicado no siempre se puede recuperar.",
+      "base": "Ley 21.719, art. 12: solo si lo autorizas, y puedes retirarlo cuando quieras."
+    }
+  },
+  "camposInvestigacion": {
+    "seudonimo": "Código al azar de la persona",
+    "periodo": "Semestre del curso",
+    "mision": "Misión",
+    "estado": "Estado de la misión",
+    "intentos": "Intentos",
+    "fallas": "Entregas rechazadas",
+    "minutos_hasta_aprobar": "Minutos desde que abrió la misión hasta que la aprobó",
+    "lecturas": "Filas anotadas en la libreta",
+    "correcciones": "Correcciones en línea nueva",
+    "tachaduras": "Tachaduras",
+    "xp": "XP de la misión"
+  },
+  "inicial": {
+    "titulo": "Antes de empezar: tus datos",
+    "bajada": "Hola, {nombre}. Esto es lo principal; el aviso completo está siempre en el pie de página.",
+    "puntosEstudiante": [
+      "El juego guarda tu trabajo con tu nombre, porque es parte de tu evaluación. Lo ven tus docentes.",
+      "Tus compañeros ven tu nombre, tu XP, las misiones que aprobaste y los pedidos de ayuda que publiques. No ven tus fallas.",
+      "En «Mis datos» puedes ver, descargar y pedir que se corrija o borre lo tuyo."
+    ],
+    "puntosDocente": [
+      "El panel muestra datos personales de estudiantes: úsalos solo para la docencia del curso.",
+      "Queda anotado cuando abres el panel de un curso, descargas una evidencia o bajas la planilla. Los estudiantes lo pueden ver.",
+      "En «Mis datos» puedes ver y descargar lo que se guarda de ti."
+    ],
+    "pregunta": "¿Tus datos, sin tu nombre, pueden usarse en el estudio del proyecto?",
+    "si": "Sí, participo",
+    "no": "No, prefiero no participar",
+    "notaPregunta": "No afecta tu nota ni el juego. Puedes cambiarlo cuando quieras en «Mis datos».",
+    "leerCompleto": "Leer el aviso completo",
+    "seguir": "Lo leí, continuar",
+    "error": "No se pudo guardar. Revisa la conexión e inténtalo de nuevo."
+  },
+  "mis": {
+    "titulo": "Mis datos",
+    "bajada": "Lo que GeoNova3D guarda de ti y lo que puedes decidir sobre eso.",
+    "guardado": "Qué hay guardado",
+    "cuenta": "Cuenta",
+    "correo": "Correo",
+    "cursos": "Cursos",
+    "ninguno": "Ninguno",
+    "conteo": { "intentos": "Intentos de misión", "filas": "Filas de libreta", "ayudas": "Mensajes de ayuda", "xp": "Movimientos de XP" },
+    "descargar": "Descargar todo lo mío",
+    "descargarNota": "Es un archivo JSON con el detalle completo. Lleva tu nombre: guárdalo en un lugar seguro.",
+    "archivo": "mis-datos-geonova3d-{fecha}.json",
+    "decisiones": "Qué decides tú",
+    "participa": "Participas en la investigación.",
+    "noParticipa": "No participas en la investigación: tus datos quedan fuera de las próximas exportaciones.",
+    "dejar": "Dejar de participar",
+    "volver": "Volver a participar",
+    "difunde": "Autorizaste que se use tu nombre, tu imagen o una cita tuya.",
+    "noDifunde": "No has autorizado la difusión.",
+    "autorizar": "Autorizar",
+    "retirar": "Retirar la autorización",
+    "solicitudes": "Pedir algo sobre mis datos",
+    "solicitudesNota": "Responde la persona a cargo de la protección de datos, en un máximo de 30 días corridos.",
+    "derecho": "Qué pides",
+    "derechos": {
+      "rectificacion": "Que se corrija un dato",
+      "supresion": "Que se borren mis datos",
+      "bloqueo": "Que se dejen de usar por un tiempo",
+      "otro": "Otra cosa"
+    },
+    "notaSupresion": "La evidencia de tu evaluación puede tener que conservarse; si es así, la respuesta te dirá qué se guarda y por qué.",
+    "detalle": "Cuéntanos qué necesitas",
+    "enviar": "Enviar solicitud",
+    "enviada": "Solicitud enviada.",
+    "abierta": "Ya tienes una solicitud abierta de ese tipo.",
+    "pendiente": "Ingresada el {fecha}. Se responde a más tardar el {vence}.",
+    "prorroga": "Se amplió el plazo: {motivo}",
+    "respondida": "{resultado} el {fecha}",
+    "accesos": "Quién ha consultado los datos de mi curso",
+    "accesosNota": "Lo que se hizo desde la aplicación. El panel se anota una vez al día por docente.",
+    "sinAccesos": "Nadie, hasta ahora."
+  },
+  "resultados": { "acogida": "Acogida", "acogida-en-parte": "Acogida en parte", "denegada": "Denegada" },
+  "acciones": {
+    "panel": "Abrió el panel del curso",
+    "evidencia": "Descargó la evidencia de una defensa",
+    "exportacion-curso": "Descargó la planilla del curso, con nombres",
+    "exportacion-investigacion": "Descargó los datos de investigación, sin nombres",
+    "solicitud-respondida": "Respondió una solicitud",
+    "solicitud-prorrogada": "Amplió el plazo de una solicitud",
+    "cuenta-suprimida": "Se suprimió una cuenta"
+  },
+  "administrador": "Administrador",
+  "exportar": {
+    "titulo": "Descargar la planilla con nombres",
+    "nota": "El motivo queda anotado y lo pueden ver los estudiantes del curso.",
+    "motivo": "¿Para qué la necesitas?",
+    "corto": "Escribe al menos 10 caracteres.",
+    "descargar": "Anotar y descargar",
+    "cancelar": "Cancelar"
+  },
+  "contacto": {
+    "titulo": "Protección de datos",
+    "bajada": "Solicitudes de las personas, datos para la investigación y bitácora de accesos.",
+    "solicitudes": "Solicitudes",
+    "sinSolicitudes": "No hay solicitudes.",
+    "suprimida": "Cuenta suprimida",
+    "plazo": "Quedan {n} días para responder (vence el {fecha}).",
+    "vencida": "Venció el {fecha}: responde cuanto antes.",
+    "resultado": "Resultado",
+    "respuesta": "Respuesta",
+    "respuestaNota": "La leerá en «Mis datos». Si deniegas algo, explica por qué e indica que puede reclamar ante la Agencia. La respuesta no se puede cambiar.",
+    "responder": "Enviar respuesta",
+    "ampliar": "Ampliar el plazo 30 días",
+    "motivoProrroga": "Motivo de la ampliación",
+    "notaSupresion": "Si acoges una supresión, pide al administrador que la ejecute: esta página no borra nada.",
+    "investigacion": "Datos para la investigación",
+    "investigacionNota": "Una fila por persona y misión, con un código en vez del nombre. No incluye a quienes prefirieron no participar.",
+    "campos": "Columnas del archivo",
+    "motivo": "Motivo de la exportación",
+    "exportar": "Descargar",
+    "pocas": "Participan menos de 5 personas: no se puede exportar sin que se reconozcan.",
+    "archivo": "investigacion-geonova3d-{periodo}-{fecha}.csv",
+    "bitacora": "Bitácora",
+    "bitacoraNota": "Los últimos 200 registros.",
+    "columnas": { "en": "Fecha", "quien": "Quién", "accion": "Qué hizo", "curso": "Curso", "personas": "Personas", "motivo": "Motivo" }
+  }
+}

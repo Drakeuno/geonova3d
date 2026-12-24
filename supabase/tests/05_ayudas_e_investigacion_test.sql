@@ -51,7 +51,7 @@ select pruebas.salir();
 -- Investigación ------------------------------------------------------------------------------
 select pruebas.entrar(:'camila');
 select is(app.registrar_evento(:'curso', 'mision.abierta', '{"mision": "1.1"}'), true, 'se registra un evento de investigación');
-insert into app.consentimientos (finalidad, otorgado, version_aviso) values ('investigacion', false, '2027-1');
+insert into app.consentimientos (finalidad, otorgado, version_aviso) values ('investigacion', false, app.version_aviso());
 select is(app.registrar_evento(:'curso', 'mision.abierta', '{"mision": "1.2"}'), false, 'quien se opone deja de registrar eventos');
 select pruebas.salir();
 select results_eq($$ select seudonimo, tipo, datos ->> 'mision' from research.eventos $$,

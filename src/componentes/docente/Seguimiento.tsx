@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { AlertCircle, Check, Circle, CircleDot, Download, Hourglass, ListChecks, Minus, RotateCcw, type LucideIcon } from 'lucide-react'
 import { MISIONES } from '@/datos/misiones'
 import type { CuadrillaCurso, Curso } from '@/motor/cuadrillas'
@@ -34,9 +35,11 @@ interface Props {
   onIrComision: () => void
   /** Curso con cuentas: sin compañeros simulados. */
   real?: boolean
+  /** Con cuentas, la planilla lleva nombres reales: otra pieza pide el motivo antes de descargarla. */
+  descarga?: (descargar: () => void) => ReactNode
 }
 
-export function Seguimiento({ curso, viajes, fallasAntesDePista, onIrComision, real = false }: Props) {
+export function Seguimiento({ curso, viajes, fallasAntesDePista, onIrComision, real = false, descarga }: Props) {
   const avisos = alertas(curso, MISIONES, viajes, fallasAntesDePista)
   const cuenta = (m: string) => avisos.filter((a) => a.motivo === m).length
   const estudiantes = curso.cuadrillas.reduce((s, c) => s + c.integrantes.length, 0)
@@ -51,9 +54,13 @@ export function Seguimiento({ curso, viajes, fallasAntesDePista, onIrComision, r
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-tierra-600">{real ? textos.servidor.panel.seguimiento : t.bajada}</p>
         </div>
-        <button type="button" className="btn-neutro" onClick={() => exportar(curso, viajes, real)}>
-          <Download size={15} aria-hidden /> {t.descargar}
-        </button>
+        {descarga ? (
+          descarga(() => exportar(curso, viajes, real))
+        ) : (
+          <button type="button" className="btn-neutro" onClick={() => exportar(curso, viajes, real)}>
+            <Download size={15} aria-hidden /> {t.descargar}
+          </button>
+        )}
       </div>
 
       <ul className="mt-4 flex flex-wrap gap-2 text-sm">

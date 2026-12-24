@@ -6,10 +6,12 @@ import { useParametros } from '@/estado/parametros'
 import { useUsuario } from '@/estado/sesion'
 import { Comision } from '@/componentes/docente/Comision'
 import { Configuracion } from '@/componentes/docente/Configuracion'
+import { DescargaConMotivo } from '@/componentes/privacidad/DescargaConMotivo'
 import { PestanasPanel } from '@/componentes/docente/PestanasPanel'
 import { Seguimiento } from '@/componentes/docente/Seguimiento'
 import { TodasAbiertas } from '@/componentes/docente/TodasAbiertas'
 import { abrirTodas, descargarEvidencia, EVIDENCIA_MAXIMA, guardarAjustes, registrarVeredicto, usePanelCurso } from '@/servidor/panel'
+import { anotarExportacion } from '@/servidor/privacidad'
 import textos from '@/textos/es-CL.json'
 
 // Panel docente de un curso real (`/panel?curso=`): las mismas secciones de la demo, con los datos del
@@ -57,7 +59,7 @@ export default function PanelCurso() {
           {(seccion, ir) =>
             seccion === 'seguimiento' ? (
               panel.curso.cuadrillas.length ? (
-                <Seguimiento real curso={panel.curso} viajes={panel.viajes} fallasAntesDePista={vigentes.parametros.reintentos.fallasAntesDePista} onIrComision={() => ir('comision')} />
+                <Seguimiento real descarga={(descargar) => <DescargaConMotivo onAnotar={(motivo) => anotarExportacion(cursoId, motivo)} onDescargar={descargar} />} curso={panel.curso} viajes={panel.viajes} fallasAntesDePista={vigentes.parametros.reintentos.fallasAntesDePista} onIrComision={() => ir('comision')} />
               ) : (
                 <p className="text-tierra-800">{textos.servidor.cursos.sinEstudiantes}</p>
               )
@@ -70,7 +72,7 @@ export default function PanelCurso() {
                 onRegistrar={(d, r) => accion(() => registrarVeredicto(d, r))}
                 onDescargar={(d) => {
                   const { rutaEvidencia } = panel.defensas.find((x) => x.id === d.id)!
-                  if (rutaEvidencia) descargarEvidencia(rutaEvidencia, d.veredicto?.evidencia ?? 'evidencia').catch(() => setFallo(true))
+                  if (rutaEvidencia) descargarEvidencia(d.id, rutaEvidencia, d.veredicto?.evidencia ?? 'evidencia').catch(() => setFallo(true))
                 }}
               />
             ) : (

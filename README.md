@@ -181,6 +181,28 @@ hasta cerrar la pestaña:
 Estas páginas consultan al servidor cada pocos segundos (4 en el encuentro, 20 en la cuadrilla): no hace
 falta recargar ni un canal en tiempo real.
 
+#### Protección de datos
+
+Solo con cuentas: la demo no guarda datos personales. **Los textos son provisorios** (`src/textos/privacidad.json`)
+y la aplicación lo advierte mientras la versión del aviso diga `borrador`. Falta la revisión de Jurídica y del
+Comité de Ética, y definir cuánto tiempo se guardan los datos: hasta entonces nada se borra solo.
+
+- **Aviso.** Nadie sigue sin haberlo recibido. Al cambiar el texto se cambia la versión en
+  `src/datos/privacidad.ts` y en `app.version_aviso()`, y todos lo vuelven a leer.
+- **Investigación.** Se participa por defecto y se sale con un clic, al entrar o en «Mis datos». La difusión
+  (nombre, imagen o citas) es al revés: solo con autorización.
+- **Mis datos.** Ver y descargar todo lo propio, cambiar las decisiones, pedir correcciones o borrado, y ver
+  quién consultó los datos del curso.
+- **Contacto de datos.** Un docente que nombra el administrador: `select app.hacer_contacto_de_datos('persona@ejemplo.cl');`.
+  Responde las solicitudes (30 días, prorrogables una vez), ve la bitácora y descarga los datos de investigación.
+- **Exportación de investigación.** Lleva un código al azar en vez del nombre y solo las columnas declaradas; no
+  se entrega con menos de 5 participantes. Es seudónima, no anónima: quien además vea el panel del curso podría
+  reconocer a alguien por sus resultados.
+- **Bitácora.** Anota abrir el panel (una vez al día), bajar una evidencia y toda exportación, que exige un
+  motivo. Cubre lo que se hace con la aplicación, no las consultas directas a la base.
+- **Borrar una cuenta.** Acogida la solicitud, lo ejecuta el administrador: `select * from app.suprimir_cuenta('persona@ejemplo.cl');`.
+  Devuelve los archivos de evidencia que hay que borrar aparte del almacén `evidencias`.
+
 #### Terrenos con cuentas
 
 Los terrenos de `public/datos` son los de la demo, y cualquiera puede leer sus cotas. Con cuentas se usan

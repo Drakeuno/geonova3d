@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, Check } from 'lucide-react'
 import { useSesion } from '@/estado/sesion'
 import { USUARIOS_DEMO, iniciales, rutaInicial, type UsuarioDemo } from '@/datos/usuariosDemo'
@@ -46,6 +46,13 @@ export default function Inicio() {
           <div className="mx-auto w-full max-w-md">
             {MODO_SERVIDOR ? <FormularioIngreso /> : <PerfilesDemo />}
             <p className="mt-8 text-center text-xs text-tierra-600">{MODO_SERVIDOR ? textos.servidor.aviso : textos.app.aviso}</p>
+            {MODO_SERVIDOR && (
+              <p className="mt-2 text-center text-sm">
+                <Link to="/privacidad" className="font-semibold text-bosque-700 underline">
+                  {textos.servidor.navPrivacidad}
+                </Link>
+              </p>
+            )}
           </div>
         </div>
       </section>

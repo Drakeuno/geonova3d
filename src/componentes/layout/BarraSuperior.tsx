@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
-import { GraduationCap, LayoutDashboard, LogOut, Map, Projector, Sparkles, Trophy, Users } from 'lucide-react'
+import { GraduationCap, LayoutDashboard, LogOut, Map, Projector, ShieldCheck, Sparkles, Trophy, Users } from 'lucide-react'
 import { useSesion, useUsuario } from '@/estado/sesion'
 import { MODO_SERVIDOR } from '@/servidor/cliente'
 import { cerrarCuenta } from '@/servidor/cuentas'
@@ -54,16 +54,24 @@ export function BarraSuperior() {
           </span>
         </Link>
 
-        <nav className="flex items-center gap-1 sm:ml-2">
-          {(MODO_SERVIDOR ? NAVEGACION_SERVIDOR : NAVEGACION)[usuario.rol].map(([a, nombre, icono]) => (
-            <NavLink key={a} to={a} className={claseEnlace}>
-              {icono} <span className="sr-only lg:not-sr-only">{nombre}</span>
-            </NavLink>
-          ))}
-        </nav>
+        {/* Sin el aviso de privacidad leído no hay a dónde ir todavía. */}
+        {usuario.avisoLeido !== false && (
+          <nav className="flex items-center gap-1 sm:ml-2">
+            {(MODO_SERVIDOR ? NAVEGACION_SERVIDOR : NAVEGACION)[usuario.rol].map(([a, nombre, icono]) => (
+              <NavLink key={a} to={a} className={claseEnlace}>
+                {icono} <span className="sr-only lg:not-sr-only">{nombre}</span>
+              </NavLink>
+            ))}
+            {usuario.contactoDatos && (
+              <NavLink to="/proteccion-de-datos" className={claseEnlace}>
+                <ShieldCheck size={16} aria-hidden /> <span className="sr-only lg:not-sr-only">{textos.servidor.navDatos}</span>
+              </NavLink>
+            )}
+          </nav>
+        )}
 
         <div className="ml-auto flex items-center gap-2">
-          {esEstudiante && (
+          {esEstudiante && usuario.avisoLeido !== false && (
             <Link to="/cuadrilla" title={textos.nav.xpTitulo} className="chip hidden bg-buey-100 text-buey-800 hover:bg-buey-200 sm:inline-flex">
               <Sparkles size={13} aria-hidden /> {rellenar(textos.nav.xp, { xp: formatearNumero(xp, 0) })}
             </Link>

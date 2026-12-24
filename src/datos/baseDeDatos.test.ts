@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import parametrosJson from '../../public/datos/parametros.json'
 import { MISIONES } from '@/datos/misiones'
 import { CAMPOS_EDITABLES } from '@/datos/configuracion'
+import { CAMPOS_INVESTIGACION, VERSION_AVISO } from '@/datos/privacidad'
 import { PIELES_ACTO2 } from '@/datos/parametros'
 import { configMision, MISIONES_JUGABLES } from '@/misiones/definiciones'
 
@@ -55,5 +56,15 @@ describe('copias del juego en la base de datos', () => {
     expect(jsonEntre('editables')).toEqual(
       Object.fromEntries(CAMPOS_EDITABLES.map((c) => [c.ruta, c.tipo === 'opcion' ? [...c.opciones] : [c.min, c.max, c.entero ?? false]])),
     )
+  })
+
+  it('el aviso de privacidad vigente es el mismo', () => {
+    expect(entreMarcas('version-aviso').trim()).toBe(`'${VERSION_AVISO}'`)
+  })
+
+  it('la exportación de investigación saca solo los campos declarados, y ninguno identifica', () => {
+    const columnas = [...entreMarcas('campos-investigacion').matchAll(/^\s*(\w+) \w+/gm)].map((m) => m[1])
+    expect(columnas).toEqual(CAMPOS_INVESTIGACION)
+    expect(columnas.join(' ')).not.toMatch(/nombre|correo|usuario|estudiante|cuadrilla|curso|_en\b/)
   })
 })

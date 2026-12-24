@@ -10,6 +10,10 @@ export interface Usuario {
   cuadrilla?: string
   /** Solo con servidor: el curso del estudiante, o null si aún no se inscribe en ninguno. */
   curso?: { id: string; nombre: string } | null
+  /** Solo con servidor: false hasta que confirma que recibió el aviso de privacidad vigente. */
+  avisoLeido?: boolean
+  /** Solo con servidor: docente a cargo de la protección de datos. */
+  contactoDatos?: boolean
 }
 
 export interface UsuarioDemo extends Usuario {

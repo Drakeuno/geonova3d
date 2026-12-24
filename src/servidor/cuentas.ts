@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { VERSION_AVISO } from '@/datos/privacidad'
 import type { Usuario } from '@/datos/usuariosDemo'
 import { useSesion } from '@/estado/sesion'
 import { obtenerCliente } from './cliente'
@@ -18,10 +19,19 @@ const esquemaInscripciones = z.array(
 
 async function leerUsuario(id: string): Promise<Usuario> {
   const sb = await obtenerCliente()
-  const perfil = await sb.from('perfiles').select('nombre, rol').eq('id', id).single()
+  const [perfil, aviso] = await Promise.all([
+    sb.from('perfiles').select('nombre, rol').eq('id', id).single(),
+    sb.from('avisos_leidos').select('version').eq('version', VERSION_AVISO),
+  ])
   if (perfil.error) throw perfil.error
+  if (aviso.error) throw aviso.error
+  const avisoLeido = aviso.data.length > 0
   const { nombre, rol } = esquemaPerfil.parse(perfil.data)
-  if (rol === 'docente') return { id, nombre, rol }
+  if (rol === 'docente') {
+    const contacto = await sb.rpc('es_contacto_de_datos')
+    if (contacto.error) throw contacto.error
+    return { id, nombre, rol, avisoLeido, contactoDatos: contacto.data === true }
+  }
 
   const inscripciones = await sb
     .from('inscripciones')
@@ -35,6 +45,7 @@ async function leerUsuario(id: string): Promise<Usuario> {
     id,
     nombre,
     rol,
+    avisoLeido,
     curso: ultima ? { id: ultima.curso_id, nombre: ultima.cursos.nombre } : null,
     cuadrilla: ultima?.cuadrillas?.nombre,
   }

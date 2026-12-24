@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { z } from 'zod'
+import { descargarArchivo } from '@/componentes/ui/descargar'
 import type { Defensa, RegistroVeredicto } from '@/componentes/docente/Comision'
 import type { Ajustes } from '@/datos/configuracion'
 import type { Curso } from '@/motor/cuadrillas'
 import type { Viaje } from '@/motor/progreso'
 import { cursoReal, esquemaAvance } from './avance'
 import { obtenerCliente } from './cliente'
+import { anotarEvidencia } from './privacidad'
 import { esquemaCriterio, esquemaProgreso, esquemaVeredicto, viajeDeAvance } from './formas'
 
 // Panel docente con cuentas (fase B4). Lee y guarda por curso; quién puede hacerlo y qué valores se
@@ -129,14 +131,11 @@ export async function registrarVeredicto(defensa: Defensa, { evaluadores, archiv
   }
 }
 
-export async function descargarEvidencia(ruta: string, nombre: string) {
+/** Queda anotado en la bitácora antes de entregar el archivo. */
+export async function descargarEvidencia(evaluacion: string, ruta: string, nombre: string) {
+  await anotarEvidencia(evaluacion)
   const sb = await obtenerCliente()
   const { data, error } = await sb.storage.from(BUCKET).download(ruta)
   if (error) throw error
-  const url = URL.createObjectURL(data)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = nombre
-  a.click()
-  URL.revokeObjectURL(url)
+  descargarArchivo(nombre, data)
 }

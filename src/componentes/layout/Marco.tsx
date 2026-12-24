@@ -1,11 +1,13 @@
-import { Outlet } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import { BarraSuperior } from './BarraSuperior'
 import { AvisoGuardado } from './EstadoGuardado'
 import { BandaPoncho } from '@/componentes/ui/BandaPoncho'
+import { useUsuario } from '@/estado/sesion'
 import { MODO_SERVIDOR } from '@/servidor/cliente'
 import textos from '@/textos/es-CL.json'
 
 export function Marco() {
+  const conCuenta = useUsuario()?.avisoLeido ?? false
   return (
     <div className="flex min-h-full flex-col">
       <BarraSuperior />
@@ -22,6 +24,18 @@ export function Marco() {
             </span>{' '}
             · {textos.app.pie}
           </span>
+          {MODO_SERVIDOR && (
+            <span className="flex gap-4 font-semibold">
+              <Link to="/privacidad" className="underline">
+                {textos.servidor.navPrivacidad}
+              </Link>
+              {conCuenta && (
+                <Link to="/mis-datos" className="underline">
+                  {textos.servidor.navMisDatos}
+                </Link>
+              )}
+            </span>
+          )}
           <span>{MODO_SERVIDOR ? textos.servidor.aviso : textos.app.aviso}</span>
         </div>
       </footer>

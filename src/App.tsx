@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, type ReactNode } from 'react'
-import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom'
 import { useSesion, useUsuario } from '@/estado/sesion'
 import { MODO_SERVIDOR } from '@/servidor/cliente'
 import { rutaInicial, type Rol } from '@/datos/usuariosDemo'
@@ -21,6 +21,10 @@ const Mision = lazy(() => import('@/paginas/Mision'))
 const MiCurso = lazy(() => import('@/paginas/MiCurso'))
 const CursosDocente = lazy(() => import('@/paginas/CursosDocente'))
 const PanelCurso = lazy(() => import('@/paginas/PanelCurso'))
+const AvisoInicial = lazy(() => import('@/componentes/privacidad/AvisoInicial'))
+const Privacidad = lazy(() => import('@/paginas/Privacidad'))
+const MisDatos = lazy(() => import('@/paginas/MisDatos'))
+const ContactoDatos = lazy(() => import('@/paginas/ContactoDatos'))
 
 /** `sinCurso`: también para quien aún no se inscribe en un curso (solo pasa con servidor). */
 function SoloRol({ rol, sinCurso = false, children }: { rol: Rol; sinCurso?: boolean; children: ReactNode }) {
@@ -47,6 +51,13 @@ function PanelServidor() {
   return curso ? <PanelCurso key={curso} /> : <CursosDocente />
 }
 
+/** Mis datos: cualquier cuenta. La página del contacto de datos, solo él. */
+function ConCuenta({ contacto = false, children }: { contacto?: boolean; children: ReactNode }) {
+  const usuario = useUsuario()
+  if (!usuario) return <Navigate to="/" replace />
+  return contacto && !usuario.contactoDatos ? <Navigate to={rutaInicial(usuario)} replace /> : <Suspense>{children}</Suspense>
+}
+
 function SoloSinSesion() {
   const usuario = useUsuario()
   return usuario ? <Navigate to={rutaInicial(usuario)} replace /> : <Inicio />
@@ -58,7 +69,20 @@ export default function App() {
   useEffect(() => {
     document.documentElement.toggleAttribute('data-proyector', modoProyector)
   }, [modoProyector])
+  const sinAviso = useUsuario()?.avisoLeido === false
+  const { pathname } = useLocation()
   if (carga !== 'lista') return <AbriendoCuenta error={carga === 'error'} />
+
+  // Con cuentas, nadie sigue sin haber recibido el aviso de privacidad vigente (que sí se puede leer completo).
+  if (sinAviso && pathname !== '/privacidad') {
+    return (
+      <Routes>
+        <Route element={<Marco />}>
+          <Route path="*" element={<Suspense><AvisoInicial /></Suspense>} />
+        </Route>
+      </Routes>
+    )
+  }
 
   return (
     <Routes>
@@ -93,6 +117,9 @@ export default function App() {
           <>
             <Route path="/curso" element={<SoloRol rol="estudiante" sinCurso><Suspense><MiCurso /></Suspense></SoloRol>} />
             <Route path="/panel" element={<SoloRol rol="docente"><Suspense><PanelServidor /></Suspense></SoloRol>} />
+            <Route path="/privacidad" element={<Suspense><Privacidad /></Suspense>} />
+            <Route path="/mis-datos" element={<ConCuenta><MisDatos /></ConCuenta>} />
+            <Route path="/proteccion-de-datos" element={<ConCuenta contacto><ContactoDatos /></ConCuenta>} />
           </>
         ) : (
           <Route path="/panel" element={<SoloRol rol="docente"><PanelDocente /></SoloRol>} />
