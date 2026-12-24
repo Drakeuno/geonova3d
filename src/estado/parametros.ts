@@ -3,9 +3,12 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { cargarParametros, type Parametros } from '@/datos/parametros'
 import { aplicarAjustes, type Ajustes } from '@/datos/configuracion'
+import { MODO_SERVIDOR } from '@/servidor/cliente'
+import { persistencia } from './respaldo'
 
 // Parámetros vigentes: los de `public/datos/parametros.json` con los ajustes que el docente hace
-// desde su panel (RF-08). Los ajustes se guardan en este navegador hasta que haya servidor.
+// desde su panel (RF-08). En la demo los ajustes se guardan en este navegador; con servidor, los
+// parámetros vigentes de cada curso los entrega la base.
 
 type EstadoCarga = 'inicial' | 'cargando' | 'listo' | 'error'
 
@@ -32,6 +35,10 @@ const useAlmacen = create<AlmacenParametros>()((set, get) => ({
   },
 }))
 
+/** Con servidor: los parámetros del curso que se está jugando, ya con los ajustes de su docente. */
+const useDelCurso = create<{ parametros: Parametros | null }>()(() => ({ parametros: null }))
+export const fijarParametrosDelCurso = (parametros: Parametros | null) => useDelCurso.setState({ parametros })
+
 interface AlmacenAjustes {
   ajustes: Ajustes
   /** Cuándo se guardaron por última vez (null: nunca, rigen los del archivo). */
@@ -48,13 +55,14 @@ export const useAjustes = create<AlmacenAjustes>()(
       guardar: (ajustes) => set({ ajustes, guardadosEn: Date.now() }),
       restablecer: () => set({ ajustes: {}, guardadosEn: Date.now() }),
     }),
-    { name: 'gn3d_parametros_v1' },
+    { name: 'gn3d_parametros_v1', ...persistencia },
   ),
 )
 
 export function useParametros() {
   const almacen = useAlmacen()
   const ajustes = useAjustes((s) => s.ajustes)
+  const delCurso = useDelCurso((s) => s.parametros)
   useEffect(() => {
     if (almacen.estado === 'inicial') void almacen.cargar()
   }, [almacen])
@@ -63,7 +71,7 @@ export function useParametros() {
     estado: almacen.estado,
     error: almacen.error,
     /** Los que usa el juego: archivo + ajustes del docente. */
-    parametros: vigentes?.parametros ?? null,
+    parametros: (MODO_SERVIDOR ? delCurso : null) ?? vigentes?.parametros ?? null,
     /** Los del archivo, para mostrar los valores por defecto. */
     base: almacen.parametros,
     ajustes,

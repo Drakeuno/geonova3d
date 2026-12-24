@@ -13,14 +13,15 @@ import { useParametros } from '@/estado/parametros'
 import { useUsuario } from '@/estado/sesion'
 import { useEstadoSesion, useTramoVentana } from '@/estado/sesionCooperativa'
 import { claveMision, estadoVisible, useViaje, useViajeDe, type IntentoMision } from '@/estado/viaje'
-import { crearRng, derivarSemilla } from '@/motor/azar'
+import { derivarSemilla } from '@/motor/azar'
 import type { Tramo } from '@/motor/cooperativa'
 import { mismoNombre, toleranciaCierreMm } from '@/motor/desniveles'
-import { cotaVerdaderaMm, estacionesDelEje, longitudRecorridoM, planificarRecorrido, type Escenario } from '@/motor/escenarios'
+import { cotaVerdaderaMm, estacionesDelEje, longitudRecorridoM, type Escenario } from '@/motor/escenarios'
 import { rangoDesdeParametros } from '@/motor/lecturas'
 import { filasVigentes, registroVacio } from '@/motor/libreta'
 import { formatearMm, formatearNumero } from '@/motor/numeros'
 import { recompensaPorAprobacion } from '@/motor/puntaje'
+import { modoDelActo, partesDelIntento } from '@/misiones/contexto'
 import { bloqueosLibreta, claveTramo, emparejar, textoTolerancia } from '@/misiones/comunes'
 import { configMision, entregarMision, esJugable, opcionesDelIntento, type ConfigMision } from '@/misiones/definiciones'
 import { cierreDelCircuito } from '@/misiones/m12'
@@ -46,6 +47,10 @@ import { InformeDetective } from '@/componentes/mision/InformeDetective'
 import { ElegirCuadrilla, ElegirModo, PuntoDeEncuentro } from '@/componentes/mision/PuntoDeEncuentro'
 import { PlanillaPerfil } from '@/componentes/perfil/PlanillaPerfil'
 import { ChipMetal } from '@/componentes/ui/ChipMetal'
+import { SoloLectura } from '@/componentes/ui/soloLectura'
+import { ChipGuardado } from '@/componentes/layout/EstadoGuardado'
+import { MODO_SERVIDOR } from '@/servidor/cliente'
+import { entregarEnServidor } from '@/servidor/viaje'
 import { rellenar } from '@/textos/rellenar'
 import textos from '@/textos/es-CL.json'
 
@@ -93,6 +98,7 @@ function AbrirMision({ id, mision, usuario }: { id: IdMisionJugable; mision: Mis
       <div className="mt-2 flex flex-wrap gap-1.5">
         <span className="chip bg-tierra-100 text-tierra-800">{textos.estados[estado]}</span>
         {intento && <span className="chip bg-tierra-100 text-tierra-800">{rellenar(t.intento, { n: intento.numero })}</span>}
+        {MODO_SERVIDOR && <ChipGuardado />}
         {mision.ra.map((ra) => (
           <span key={ra} className="chip bg-poncho-100 text-poncho-800">
             {ra}
@@ -127,11 +133,14 @@ interface PropsCarga {
   intento: IntentoMision
 }
 
+const SIMULADA = { modo: 'simulada', codigo: null } as const
+
 /** 2.3: antes de salir al terreno, cómo se juega (cuadrilla simulada u otra ventana) y qué cuadrilla es esta. */
 function PrepararCooperativa(p: PropsCarga) {
   const actualizarIntento = useViaje((s) => s.actualizarIntento)
   const [tramoVentana, setTramoVentana] = useTramoVentana(`gn3d_tramo:${p.usuario.id}:2.3:${p.intento.numero}`)
-  const coop = p.intento.cooperativa
+  // Con cuentas, la otra cuadrilla es simulada hasta que se juegue entre estudiantes reales (B5).
+  const coop = MODO_SERVIDOR ? SIMULADA : p.intento.cooperativa
   const elegir = (cooperativa: IntentoMision['cooperativa']) => actualizarIntento(p.usuario.id, p.id, { cooperativa })
 
   if (!coop) {
@@ -196,8 +205,8 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
   const rango = rangoDesdeParametros(parametros.lectura)
   const cooperativa = config.etapa === 'cooperativa'
   const varias = config.partes.length > 1
-  const coop = intento.cooperativa
-  const modo = parametros.modoDesnivel[`acto${mision.acto}` as keyof Parametros['modoDesnivel']] ?? 'manual'
+  const coop = MODO_SERVIDOR ? SIMULADA : intento.cooperativa
+  const modo = modoDelActo(parametros, mision.acto)
 
   // 2.3: lecturas de ambos tramos y evento sembrado salen de la semilla de la sesión. Con dos ventanas,
   // la semilla sale del código: así las dos ven lo mismo.
@@ -228,27 +237,21 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
   // recorrido, sus lecturas, su libreta y su burbuja por postura.
   const partes = useMemo(
     () =>
-      config.partes.map((p) => {
-        const lecturas =
-          cooperativa && prep
-            ? prep.lecturas[tramo]
-            : planificarRecorrido(escenario, p.recorrido, rango, crearRng(varias ? derivarSemilla(intento.semilla, p.id) : intento.semilla))
+      partesDelIntento(config, escenario, rango, intento.semilla, prep, tramo).map((p) => {
         return {
-          id: p.id,
+          ...p,
           recorrido: escenario.recorridos.find((r) => r.id === p.recorrido)!,
-          lecturas,
-          pr: { punto: lecturas[0].punto, cotaMm: cotaVerdaderaMm(escenario, lecturas[0].punto) },
           clave: `${usuario.id}:${id}:${intento.numero}${cooperativa ? `:${tramo}` : varias ? `:${p.id}` : ''}`,
           semillaCampo: cooperativa ? derivarSemilla(semillaSesion, `montaje:${tramo}`) : varias ? derivarSemilla(intento.semilla, `montaje:${p.id}`) : intento.semilla,
           // En la 2.3 las dos cuadrillas usan las mismas posturas y pueden compartir almacenamiento: la
           // burbuja de cada postura se guarda por tramo (y en la 3.3, por parte).
           prefijo: cooperativa ? `${tramo}:` : varias ? `${p.id}:` : '',
-          plan: lecturas.map(({ estacion, punto, tipo }) => ({ estacion, punto, tipo })),
+          plan: p.lecturas.map(({ estacion, punto, tipo }) => ({ estacion, punto, tipo })),
         }
       }),
     [config.partes, cooperativa, prep, tramo, escenario, varias, intento.semilla, intento.numero, usuario.id, id, semillaSesion, rango.minimaMm, rango.maximaMm], // eslint-disable-line react-hooks/exhaustive-deps
   )
-  const conRegistro = partes.map((p) => ({ ...p, registro: registros[p.clave] ?? registroVacio(p.pr) }))
+  const conRegistro = partes.map((p) => ({ ...p, registro: { ...(registros[p.clave] ?? registroVacio(p.pr)), pr: p.pr } }))
   type ParteViva = (typeof conRegistro)[number]
   const principal: ParteViva | undefined = conRegistro[0]
   const activa: ParteViva | undefined = conRegistro[Math.min(iParte, conRegistro.length - 1)]
@@ -315,8 +318,22 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
   })
 
   const enComision = progreso.estado === 'en_evaluacion'
+  // Con cuentas, lo entregado queda como está: el docente revisa exactamente lo que se evaluó.
+  const cerrada = MODO_SERVIDOR && (enComision || progreso.estado === 'aprobada')
+  const [entregando, setEntregando] = useState(false)
+  const [errorEntrega, setErrorEntrega] = useState<string | null>(null)
+  const entregarAlServidor = async () => {
+    setEntregando(true)
+    setErrorEntrega(null)
+    const r = await entregarEnServidor(id)
+    setBloqueos(r.tipo === 'bloqueada' ? r.motivos : null)
+    if (r.tipo === 'sin-conexion') setErrorEntrega(textos.servidor.entrega.error)
+    setEntregando(false)
+    refEntrega.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
   const entregar = () => {
     if (enComision) return
+    if (MODO_SERVIDOR) return void entregarAlServidor()
     const r = entregarMision(config, contexto())
     if (r.tipo === 'bloqueada') setBloqueos(r.motivos)
     else {
@@ -458,6 +475,9 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
           setBloqueos(null)
         }}
         enComision={enComision}
+        cerrada={cerrada}
+        entregando={entregando}
+        errorEntrega={errorEntrega}
         textoEntregar={config.etapa === 'asamblea' ? t.pedirDefensa : config.evaluacionDocente ? t.entregarYDefender : undefined}
       />
     </div>
@@ -465,7 +485,13 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
   const nombreParte = (pid: string) => (textos.entrega.m33.partes as Record<string, string>)[pid] ?? pid
 
   return (
+    <SoloLectura.Provider value={cerrada}>
     <div className="mt-6 space-y-4">
+      {cerrada && (
+        <p className="card flex items-center gap-2 p-3 text-sm font-semibold text-tierra-800">
+          <Lock size={16} aria-hidden /> {enComision ? textos.servidor.entrega.enComision : textos.servidor.entrega.cerrada}
+        </p>
+      )}
       <div>
         <button
           type="button"
@@ -532,6 +558,7 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
         </>
       )}
     </div>
+    </SoloLectura.Provider>
   )
 }
 

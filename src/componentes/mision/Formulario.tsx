@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react'
 import type { Formulario } from '@/misiones/tipos'
 import textos from '@/textos/es-CL.json'
 import { Desplazable } from '@/componentes/ui/Desplazable'
+import { useSoloLectura } from '@/componentes/ui/soloLectura'
 
 // Piezas de las etapas de formulario (decisión técnica, informe, diagnóstico). Lo escrito se guarda
 // tal cual, como texto: la evaluación lo lee con coma o punto decimal.
@@ -39,6 +40,7 @@ const claseEntrada =
 
 /** Entrada numérica sin etiqueta visible (dentro de una tabla): la etiqueta va para lectores de pantalla. */
 export function Entrada({ clave, etiqueta, formulario, onCambio, placeholder }: PropsFormulario & { clave: string; etiqueta: string; placeholder?: string }) {
+  const soloLectura = useSoloLectura()
   return (
     <input
       aria-label={etiqueta}
@@ -46,6 +48,7 @@ export function Entrada({ clave, etiqueta, formulario, onCambio, placeholder }: 
       autoComplete="off"
       placeholder={placeholder}
       value={formulario[clave] ?? ''}
+      disabled={soloLectura}
       onChange={(e) => onCambio(clave, e.target.value)}
       className={claseEntrada}
     />
@@ -61,6 +64,7 @@ export function Campo({
   formulario,
   onCambio,
 }: PropsFormulario & { clave: string; etiqueta: string; ayuda?: string; placeholder?: string }) {
+  const soloLectura = useSoloLectura()
   const id = useId()
   return (
     <div>
@@ -73,6 +77,7 @@ export function Campo({
         autoComplete="off"
         placeholder={placeholder}
         value={formulario[clave] ?? ''}
+        disabled={soloLectura}
         onChange={(e) => onCambio(clave, e.target.value)}
         aria-describedby={ayuda ? `${id}-ayuda` : undefined}
         className={`mt-1 ${claseEntrada}`}
@@ -95,6 +100,7 @@ export function Opciones({
   onCambio,
   compacto = false,
 }: PropsFormulario & { clave: string; etiqueta: string; opciones: readonly (readonly [string, string])[]; compacto?: boolean }) {
+  const soloLectura = useSoloLectura()
   const nombre = useId()
   return (
     <fieldset>
@@ -109,7 +115,7 @@ export function Opciones({
                 activa ? 'border-poncho-700 bg-poncho-700 text-white' : 'border-tierra-300 bg-white text-tierra-800 hover:bg-tierra-100'
               }`}
             >
-              <input type="radio" name={nombre} value={valor} checked={activa} onChange={() => onCambio(clave, valor)} className="sr-only" />
+              <input type="radio" name={nombre} value={valor} checked={activa} disabled={soloLectura} onChange={() => onCambio(clave, valor)} className="sr-only" />
               {texto}
             </label>
           )
@@ -127,6 +133,7 @@ export function TextoLargo({
   formulario,
   onCambio,
 }: PropsFormulario & { clave: string; etiqueta: string; minimo: number; placeholder?: string }) {
+  const soloLectura = useSoloLectura()
   const id = useId()
   const largo = (formulario[clave] ?? '').trim().length
   return (
@@ -139,6 +146,7 @@ export function TextoLargo({
         rows={3}
         placeholder={placeholder}
         value={formulario[clave] ?? ''}
+        disabled={soloLectura}
         onChange={(e) => onCambio(clave, e.target.value)}
         aria-describedby={`${id}-cuenta`}
         className="mt-1 w-full rounded-lg border border-tierra-300 bg-white px-2.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-bosque-500"
@@ -195,6 +203,7 @@ export function TablaEntradas({ columnas, filas }: { columnas: string[]; filas: 
 
 /** Campo de texto libre (títulos, nombres). */
 export function CampoTexto({ clave, etiqueta, placeholder, formulario, onCambio }: PropsFormulario & { clave: string; etiqueta: string; placeholder?: string }) {
+  const soloLectura = useSoloLectura()
   const id = useId()
   return (
     <div>
@@ -206,6 +215,7 @@ export function CampoTexto({ clave, etiqueta, placeholder, formulario, onCambio 
         autoComplete="off"
         placeholder={placeholder}
         value={formulario[clave] ?? ''}
+        disabled={soloLectura}
         onChange={(e) => onCambio(clave, e.target.value)}
         className="mt-1 w-full rounded-lg border border-tierra-300 bg-white px-2.5 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-bosque-500"
       />
@@ -222,6 +232,7 @@ export function Seleccion({
   formulario,
   onCambio,
 }: PropsFormulario & { clave: string; etiqueta: string; opciones: readonly (readonly [string, string])[]; vacia: string }) {
+  const soloLectura = useSoloLectura()
   const id = useId()
   return (
     <div>
@@ -231,6 +242,7 @@ export function Seleccion({
       <select
         id={id}
         value={formulario[clave] ?? ''}
+        disabled={soloLectura}
         onChange={(e) => onCambio(clave, e.target.value)}
         className="mt-1 w-full rounded-lg border border-tierra-300 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-bosque-500"
       >

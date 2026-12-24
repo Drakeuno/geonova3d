@@ -2,6 +2,7 @@ import { z } from 'zod'
 import type { Usuario } from '@/datos/usuariosDemo'
 import { useSesion } from '@/estado/sesion'
 import { obtenerCliente } from './cliente'
+import { abrirViaje, cerrarViaje, guardarAntesDeSalir } from './viaje'
 
 // Cuentas reales (fase B2). El nombre, el rol y el curso salen siempre del servidor, nunca de lo que
 // guarde el navegador: aunque alguien altere la aplicación, RLS no le entrega más datos.
@@ -39,13 +40,20 @@ async function leerUsuario(id: string): Promise<Usuario> {
   }
 }
 
+/** Con curso, el viaje se lee antes de mostrar nada: la página parte con el avance real. */
+async function abrir(id: string) {
+  const usuario = await leerUsuario(id)
+  if (cuentaActual !== id) return
+  if (usuario.curso) await abrirViaje(id, usuario.curso.id)
+  if (cuentaActual === id) useSesion.getState().abrirCuenta(usuario)
+}
+
 /** Cuenta con sesión abierta en esta pestaña. Sirve para descartar respuestas que llegan tarde. */
 let cuentaActual: string | null = null
 
 async function cargarCuenta(id: string) {
   try {
-    const usuario = await leerUsuario(id)
-    if (cuentaActual === id) useSesion.getState().abrirCuenta(usuario)
+    await abrir(id)
   } catch {
     if (cuentaActual === id) useSesion.setState({ carga: 'error' })
   }
@@ -60,6 +68,7 @@ export async function iniciarCuentas() {
       const id = sesion?.user.id ?? null
       if (!id) {
         cuentaActual = null
+        cerrarViaje()
         useSesion.getState().salir()
         useSesion.setState({ carga: 'lista' })
         return
@@ -67,6 +76,7 @@ export async function iniciarCuentas() {
       // Supabase repite el aviso al volver a la pestaña y al renovar la sesión: no hay que recargar.
       if (id === cuentaActual) return
       cuentaActual = id
+      cerrarViaje()
       useSesion.setState({ carga: 'cargando', cuenta: null, usuarioId: null })
       // Fuera del aviso: consultar aquí mismo dejaría a la biblioteca esperándose a sí misma.
       setTimeout(() => void cargarCuenta(id), 0)
@@ -87,8 +97,7 @@ export function reintentarCuenta() {
 export async function refrescarCuenta() {
   const id = cuentaActual
   if (!id) return
-  const usuario = await leerUsuario(id)
-  if (cuentaActual === id) useSesion.getState().abrirCuenta(usuario)
+  await abrir(id)
 }
 
 export type ResultadoIngreso = 'ok' | 'credenciales' | 'demasiados' | 'conexion'
@@ -107,7 +116,9 @@ export async function ingresar(correo: string, clave: string): Promise<Resultado
 
 /** Cierra la sesión solo en este equipo. */
 export async function cerrarCuenta() {
+  await guardarAntesDeSalir()
   cuentaActual = null
+  cerrarViaje()
   try {
     const sb = await obtenerCliente()
     await sb.auth.signOut({ scope: 'local' })

@@ -452,6 +452,16 @@
     }
   },
 
+  // GeoNova3D: evalúa las entregas con el motor del juego. Antes de servirla o publicarla, `pnpm funciones`.
+  "functions": {
+    "entregar": {
+      "enabled": true,
+      "verify_jwt": true,
+      "entrypoint": "./functions/entregar/index.ts",
+      "import_map": "./functions/entregar/deno.json",
+    },
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

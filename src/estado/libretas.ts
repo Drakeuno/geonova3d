@@ -10,6 +10,7 @@ import {
   type RegistroLibreta,
 } from '@/motor/libreta'
 import type { Borrador } from '@/componentes/libreta/borrador'
+import { persistencia, respaldo } from './respaldo'
 
 // Libretas de campo guardadas fila a fila en el navegador: si se interrumpe la sesión, al volver
 // la libreta está igual (§9, recuperación de sesión). Incluye la línea que se estaba escribiendo.
@@ -27,24 +28,36 @@ interface AlmacenLibretas {
 
 export const useLibretas = create<AlmacenLibretas>()(
   persist(
-    (set) => {
+    (set, get) => {
       const cambiar = (clave: string, f: (r: RegistroLibreta) => RegistroLibreta) =>
         set((s) => ({ registros: { ...s.registros, [clave]: f(s.registros[clave]) } }))
+      const avisarFila = (clave: string) => respaldo()?.fila(clave, get().registros[clave].filas.slice(-1)[0])
       return {
         registros: {},
         borradores: {},
         abrir: (clave, pr) =>
           set((s) => (s.registros[clave] ? s : { registros: { ...s.registros, [clave]: registroVacio(pr) } })),
-        registrar: (clave, datos) => cambiar(clave, (r) => registrarFila(r, datos, Date.now())),
-        corregir: (clave, idOriginal, datos) => cambiar(clave, (r) => corregirEnLineaNueva(r, idOriginal, datos, Date.now())),
-        tachar: (clave, idFila, campo, valor) => cambiar(clave, (r) => tacharCelda(r, idFila, campo, valor, Date.now())),
-        guardarBorrador: (clave, borrador) =>
+        registrar: (clave, datos) => {
+          cambiar(clave, (r) => registrarFila(r, datos, Date.now()))
+          avisarFila(clave)
+        },
+        corregir: (clave, idOriginal, datos) => {
+          cambiar(clave, (r) => corregirEnLineaNueva(r, idOriginal, datos, Date.now()))
+          avisarFila(clave)
+        },
+        tachar: (clave, idFila, campo, valor) => {
+          cambiar(clave, (r) => tacharCelda(r, idFila, campo, valor, Date.now()))
+          respaldo()?.tachadura(clave, idFila, get().registros[clave].filas.find((f) => f.id === idFila)!.tachaduras.slice(-1)[0])
+        },
+        guardarBorrador: (clave, borrador) => {
           set((s) => {
             const borradores = { ...s.borradores }
             if (borrador) borradores[clave] = borrador
             else delete borradores[clave]
             return { borradores }
-          }),
+          })
+          respaldo()?.borrador(clave, borrador)
+        },
         reiniciar: (clave) =>
           set((s) => {
             const registros = { ...s.registros }
@@ -55,6 +68,6 @@ export const useLibretas = create<AlmacenLibretas>()(
           }),
       }
     },
-    { name: 'gn3d_libretas_v1' },
+    { name: 'gn3d_libretas_v1', ...persistencia },
   ),
 )

@@ -30,6 +30,12 @@ interface Props {
   enComision?: boolean
   /** Texto del botón de entrega (3.2: pedir la defensa). */
   textoEntregar?: string
+  /** Con cuentas, evalúa el servidor: mientras responde, el botón espera. */
+  entregando?: boolean
+  /** La entrega no llegó al servidor. */
+  errorEntrega?: string | null
+  /** Ya aprobada: para volver a jugarla hay que empezar un intento nuevo. */
+  cerrada?: boolean
 }
 
 export function Entrega({
@@ -45,6 +51,9 @@ export function Entrega({
   onNuevoIntento,
   enComision = false,
   textoEntregar = t.entregar,
+  entregando = false,
+  errorEntrega = null,
+  cerrada = false,
 }: Props) {
   const [confirmando, setConfirmando] = useState(false)
   return (
@@ -57,12 +66,17 @@ export function Entrega({
           </h2>
           <p className="text-sm text-tierra-600">{t.entregaBajada}</p>
         </div>
-        <button type="button" className="btn-acento" onClick={onEntregar} disabled={enComision}>
-          <Send size={16} aria-hidden /> {textoEntregar}
+        <button type="button" className="btn-acento" onClick={onEntregar} disabled={enComision || cerrada || entregando}>
+          <Send size={16} aria-hidden /> {entregando ? textos.servidor.entrega.evaluando : textoEntregar}
         </button>
       </header>
 
       <div className="space-y-4 p-4" aria-live="polite">
+        {errorEntrega && (
+          <p role="alert" className="flex items-center gap-2 rounded-xl bg-granate-100 p-3 font-semibold text-granate-700">
+            <AlertTriangle size={18} aria-hidden /> {errorEntrega}
+          </p>
+        )}
         {bloqueos && (
           <div role="alert" className="rounded-xl bg-granate-100 p-3 text-granate-700">
             <p className="flex items-center gap-2 font-semibold">
@@ -82,7 +96,7 @@ export function Entrega({
 
         {!evaluacion && !bloqueos && <p className="text-sm text-tierra-600">{t.sinEntregas}</p>}
 
-        <div className="border-t border-tierra-200 pt-3">
+        <div className="border-t border-tierra-200 pt-3" hidden={cerrada && enComision}>
           {confirmando ? (
             <div role="group" aria-label={t.confirmarNuevo} className="flex flex-wrap items-center gap-2">
               <p className="font-semibold text-tierra-900">{t.confirmarNuevo}</p>

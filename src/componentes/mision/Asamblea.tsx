@@ -5,6 +5,7 @@ import { CRITERIOS } from '@/motor/evaluacionOral'
 import { MATERIALES_3_2 } from '@/misiones/m32'
 import { geometriaPerfil, planoSugeridoMm } from '@/componentes/perfil/geometriaPerfil'
 import { rellenar } from '@/textos/rellenar'
+import { useSoloLectura } from '@/componentes/ui/soloLectura'
 import textos from '@/textos/es-CL.json'
 import { perfilDeTabla } from './Auditoria'
 import { Subtitulo, TarjetaEtapa, type PropsFormulario } from './Formulario'
@@ -23,6 +24,7 @@ interface Props extends PropsFormulario {
 }
 
 export function Asamblea({ parametros, tablaCorregida, sendero, estudiante, formulario, onCambio }: Props) {
+  const soloLectura = useSoloLectura()
   const p = parametros.evaluacionOral
   const exportar = () => {
     if (!tablaCorregida) return
@@ -57,6 +59,7 @@ export function Asamblea({ parametros, tablaCorregida, sendero, estudiante, form
               <label className="flex cursor-pointer items-start gap-2 rounded-lg p-2 hover:bg-tierra-100">
                 <input
                   type="checkbox"
+                  disabled={soloLectura}
                   checked={formulario[`listo:${m}`] === 'si'}
                   onChange={(e) => onCambio(`listo:${m}`, e.target.checked ? 'si' : '')}
                   className="mt-1 h-4 w-4 accent-bosque-700"

@@ -14,8 +14,10 @@ import { aMm, parsearMetrosAMm, type Mm } from '@/motor/numeros'
 import { penalizacionTachadura } from '@/motor/puntaje'
 import { useLibretas } from '@/estado/libretas'
 import { useJuego } from '@/estado/juego'
+import { MODO_SERVIDOR } from '@/servidor/cliente'
 import { Aviso, type MensajeAviso } from '@/componentes/ui/Aviso'
 import { rellenar } from '@/textos/rellenar'
+import { useSoloLectura } from '@/componentes/ui/soloLectura'
 import textos from '@/textos/es-CL.json'
 import { borradorDesdeFila, borradorVacio, leerBorrador, type Borrador, type CampoBorrador, type VisadaSugerida } from './borrador'
 import { DialogoBloqueo } from './DialogoBloqueo'
@@ -51,6 +53,7 @@ function sugerencia(vigentes: FilaLibreta[], pr: PropsLibreta['pr'], plan?: Visa
 export function Libreta({ clave, usuarioId, misionId, titulo, estudiante, pr, modo, parametros, plan }: PropsLibreta) {
   const { registros, borradores, abrir, registrar, corregir, tachar, guardarBorrador } = useLibretas()
   const registrarMovimiento = useJuego((s) => s.registrarMovimiento)
+  const soloLectura = useSoloLectura()
   const [errores, setErrores] = useState<Partial<Record<CampoBorrador, string>>>({})
   const [dialogo, setDialogo] = useState<{ fila: FilaLibreta; celda: Celda } | null>(null)
   const [aviso, setAviso] = useState<MensajeAviso | null>(null)
@@ -60,7 +63,8 @@ export function Libreta({ clave, usuarioId, misionId, titulo, estudiante, pr, mo
 
   useEffect(() => abrir(clave, pr), [abrir, clave, pr])
 
-  const registro = registros[clave] ?? registroVacio(pr)
+  // El PR es un dato de la misión: una libreta leída del servidor no lo trae.
+  const registro = registros[clave] ? { ...registros[clave], pr } : registroVacio(pr)
   const vigentes = filasVigentes(registro)
   const borrador = borradores[clave] ?? borradorVacio(sugerencia(vigentes, pr, plan))
   const penalizacionXp = parametros.xp.penalizacionTachadura
@@ -101,7 +105,8 @@ export function Libreta({ clave, usuarioId, misionId, titulo, estudiante, pr, mo
 
   const tacharCelda = (fila: FilaLibreta, celda: Celda, valor: number | null) => {
     tachar(clave, fila.id, celda.campo, valor)
-    registrarMovimiento(usuarioId, penalizacionTachadura(parametros.xp, misionId))
+    // Con cuentas el XP es del viaje guardado: la práctica no lo toca.
+    if (!MODO_SERVIDOR || misionId !== 'practica') registrarMovimiento(usuarioId, penalizacionTachadura(parametros.xp, misionId))
     setAviso({ id: Date.now(), texto: rellenar(t.aviso.tachadura, { xp: penalizacionXp, n: fila.numero }), tono: 'penalizacion' })
     setDialogo(null)
     setRevision(null)
@@ -139,9 +144,9 @@ export function Libreta({ clave, usuarioId, misionId, titulo, estudiante, pr, mo
       </header>
 
       <div className="space-y-5 p-4">
-        <TablaLibreta filas={vistaLibreta(registro, modo)} pr={pr} onIntentarEditar={(fila, celda) => setDialogo({ fila, celda })} />
+        <TablaLibreta filas={vistaLibreta(registro, modo)} pr={pr} onIntentarEditar={(fila, celda) => setDialogo({ fila, celda })} soloLectura={soloLectura} />
 
-        <div ref={refFormulario}>
+        <div ref={refFormulario} hidden={soloLectura}>
           <FormularioFila
             ref={refLectura}
             borrador={borrador}

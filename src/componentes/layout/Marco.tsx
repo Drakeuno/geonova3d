@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { BarraSuperior } from './BarraSuperior'
+import { AvisoGuardado } from './EstadoGuardado'
 import { BandaPoncho } from '@/componentes/ui/BandaPoncho'
 import { MODO_SERVIDOR } from '@/servidor/cliente'
 import textos from '@/textos/es-CL.json'
@@ -9,6 +10,7 @@ export function Marco() {
     <div className="flex min-h-full flex-col">
       <BarraSuperior />
       <BandaPoncho />
+      {MODO_SERVIDOR && <AvisoGuardado />}
       <main className="flex-1">
         <Outlet />
       </main>

@@ -12,10 +12,13 @@ import App from './App'
 import { sincronizarPestanas } from './estado/sincronizarPestanas'
 import { MODO_SERVIDOR } from './servidor/cliente'
 import { iniciarCuentas } from './servidor/cuentas'
+import { vigilarConexion } from './servidor/viaje'
 import './index.css'
 
-sincronizarPestanas()
-if (MODO_SERVIDOR) void iniciarCuentas()
+if (MODO_SERVIDOR) {
+  vigilarConexion()
+  void iniciarCuentas()
+} else sincronizarPestanas()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

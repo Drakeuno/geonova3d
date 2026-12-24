@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, type ReactNode } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useSearchParams } from 'react-router-dom'
 import { useSesion, useUsuario } from '@/estado/sesion'
 import { MODO_SERVIDOR } from '@/servidor/cliente'
 import { rutaInicial, type Rol } from '@/datos/usuariosDemo'
@@ -31,7 +31,12 @@ function SoloRol({ rol, sinCurso = false, children }: { rol: Rol; sinCurso?: boo
 
 /** Cualquier rol: la clasificación también se proyecta desde la sesión docente. */
 function ConSesion({ children }: { children: ReactNode }) {
-  return useUsuario() ? <>{children}</> : <Navigate to="/" replace />
+  const usuario = useUsuario()
+  const [parametros] = useSearchParams()
+  if (!usuario) return <Navigate to="/" replace />
+  // Con servidor hace falta un curso: el propio, o el que elige el docente desde Mis cursos.
+  const sinCurso = MODO_SERVIDOR && (usuario.rol === 'docente' ? !parametros.get('curso') : !usuario.curso)
+  return sinCurso ? <Navigate to={rutaInicial(usuario)} replace /> : <>{children}</>
 }
 
 function SoloSinSesion() {
@@ -74,17 +79,15 @@ export default function App() {
           }
         />
         <Route path="/acto/:acto" element={<SoloRol rol="estudiante"><Cutscene /></SoloRol>} />
+        <Route path="/cuadrilla" element={<SoloRol rol="estudiante"><Cuadrilla /></SoloRol>} />
+        <Route path="/clasificacion" element={<ConSesion><Clasificacion /></ConSesion>} />
         {MODO_SERVIDOR ? (
           <>
             <Route path="/curso" element={<SoloRol rol="estudiante" sinCurso><Suspense><MiCurso /></Suspense></SoloRol>} />
             <Route path="/panel" element={<SoloRol rol="docente"><Suspense><CursosDocente /></Suspense></SoloRol>} />
           </>
         ) : (
-          <>
-            <Route path="/cuadrilla" element={<SoloRol rol="estudiante"><Cuadrilla /></SoloRol>} />
-            <Route path="/clasificacion" element={<ConSesion><Clasificacion /></ConSesion>} />
-            <Route path="/panel" element={<SoloRol rol="docente"><PanelDocente /></SoloRol>} />
-          </>
+          <Route path="/panel" element={<SoloRol rol="docente"><PanelDocente /></SoloRol>} />
         )}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

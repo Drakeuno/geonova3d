@@ -23,9 +23,9 @@ const NAVEGACION: Record<Rol, [string, string, ReactNode][]> = {
   ],
 }
 
-// Con servidor, la cuadrilla y la clasificación simuladas no se muestran: las reales llegan en la B3.
+// Con servidor, el docente abre la clasificación de cada curso desde Mis cursos.
 const NAVEGACION_SERVIDOR: typeof NAVEGACION = {
-  estudiante: [NAVEGACION.estudiante[0], ['/curso', textos.servidor.navCurso, <GraduationCap key="g" size={16} aria-hidden />]],
+  estudiante: [...NAVEGACION.estudiante, ['/curso', textos.servidor.navCurso, <GraduationCap key="g" size={16} aria-hidden />]],
   docente: [['/panel', textos.servidor.navCursos, <GraduationCap key="g" size={16} aria-hidden />]],
 }
 
@@ -64,7 +64,7 @@ export function BarraSuperior() {
 
         <div className="ml-auto flex items-center gap-2">
           {esEstudiante && (
-            <Link to={MODO_SERVIDOR ? '/curso' : '/cuadrilla'} title={textos.nav.xpTitulo} className="chip hidden bg-buey-100 text-buey-800 hover:bg-buey-200 sm:inline-flex">
+            <Link to="/cuadrilla" title={textos.nav.xpTitulo} className="chip hidden bg-buey-100 text-buey-800 hover:bg-buey-200 sm:inline-flex">
               <Sparkles size={13} aria-hidden /> {rellenar(textos.nav.xp, { xp: formatearNumero(xp, 0) })}
             </Link>
           )}

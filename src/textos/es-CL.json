@@ -1207,7 +1207,7 @@
     "seguimiento": "Seguimiento de la cuadrilla"
   },
   "servidor": {
-    "aviso": "Versión en desarrollo: el avance del juego aún se guarda solo en este navegador",
+    "aviso": "Versión en desarrollo: tu avance se guarda en el servidor",
     "navCurso": "Mi curso",
     "navCursos": "Mis cursos",
     "abriendo": "Abriendo tu cuenta…",
@@ -1217,6 +1217,21 @@
     "errorCarga": "No se pudieron cargar los datos. Revisa la conexión.",
     "errorAccion": "No se pudo guardar el cambio. Revisa la conexión e inténtalo de nuevo.",
     "cargando": "Cargando…",
+    "sinCuadrillas": "Este curso aún no tiene cuadrillas con integrantes.",
+    "guardado": {
+      "guardado": "Guardado",
+      "guardando": "Guardando…",
+      "sin-conexion": "Sin conexión",
+      "sinConexionTexto": "Sin conexión: puedes seguir trabajando. Tus cambios se guardarán solos al volver la red; no cierres esta pestaña.",
+      "rechazo": "Esta misión cambió en otra ventana o equipo. Te mostramos lo último que quedó guardado.",
+      "entendido": "Entendido"
+    },
+    "entrega": {
+      "evaluando": "Evaluando…",
+      "error": "No se pudo entregar por un problema de conexión. Lo que escribiste no se pierde: inténtalo de nuevo.",
+      "cerrada": "Misión aprobada: tu entrega queda guardada como está. Para volver a jugarla, comienza un intento nuevo.",
+      "enComision": "Tu entrega está en manos de la comisión y queda guardada como está."
+    },
     "ingreso": {
       "titulo": "Ingresa con tu cuenta",
       "ayuda": "Usa el correo y la clave que te entregó el equipo del proyecto.",
@@ -1251,7 +1266,7 @@
     "cursos": {
       "titulo": "Mis cursos",
       "bajada": "Crea un curso, comparte su código para que se inscriban y reparte a los estudiantes en cuadrillas de 3 a 4.",
-      "pendiente": "El seguimiento, la comisión y la configuración con datos reales llegan en las próximas etapas.",
+      "pendiente": "El seguimiento, la comisión y la configuración con datos reales llegan en la próxima etapa. Hasta entonces, las defensas de la 3.2 y la 3.3 quedan en espera.",
       "nuevo": "Nuevo curso",
       "nombre": "Nombre del curso",
       "periodo": "Período",
@@ -1259,6 +1274,7 @@
       "crear": "Crear curso",
       "ninguno": "Aún no tienes cursos. Crea el primero.",
       "actualizar": "Actualizar",
+      "clasificacion": "Ver clasificación",
       "inscripcion": "Inscripción",
       "codigo": "Código para inscribirse",
       "cerrada": "La inscripción está cerrada.",

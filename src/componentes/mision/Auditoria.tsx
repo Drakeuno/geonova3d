@@ -7,6 +7,7 @@ import type { SesionAuditoria } from '@/misiones/tipos'
 import { geometriaPerfil, planoSugeridoMm } from '@/componentes/perfil/geometriaPerfil'
 import { PerfilSvg } from '@/componentes/perfil/PerfilSvg'
 import { rellenar } from '@/textos/rellenar'
+import { useSoloLectura } from '@/componentes/ui/soloLectura'
 import textos from '@/textos/es-CL.json'
 import { Subtitulo, TarjetaEtapa, type PropsFormulario } from './Formulario'
 import { Desplazable } from '@/componentes/ui/Desplazable'
@@ -120,6 +121,7 @@ function Celda({
   formulario,
   onCambio,
 }: PropsFormulario & { fila: number; columna: ColumnaAuditable; valor: number | null; estacion: string }) {
+  const soloLectura = useSoloLectura()
   const clave = claveMarca(fila, columna)
   // Marcada = la clave existe, aunque el valor esté a medio escribir.
   const marcada = clave in formulario
@@ -129,6 +131,7 @@ function Celda({
       <td className="px-1 py-1 text-right">
         <button
           type="button"
+          disabled={soloLectura}
           onClick={() => onCambio(clave, textoEditable(columna, valor))}
           aria-label={rellenar(t.marcar, { celda: nombre, valor: texto(columna, valor) })}
           className="w-full rounded px-1.5 py-1 text-right font-mono tabular-nums hover:bg-buey-50 hover:ring-1 hover:ring-buey-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bosque-500"
@@ -145,11 +148,12 @@ function Celda({
         <input
           aria-label={rellenar(t.corregir, { celda: nombre })}
           inputMode="decimal"
+          disabled={soloLectura}
           value={formulario[clave]}
           onChange={(e) => onCambio(clave, e.target.value)}
           className="w-24 rounded border border-granate-400 bg-white px-1.5 py-1 text-right font-mono text-sm focus:outline-none focus:ring-2 focus:ring-bosque-500"
         />
-        <button type="button" onClick={() => onCambio(clave, null)} aria-label={rellenar(t.desmarcar, { celda: nombre })} className="rounded p-0.5 text-granate-700 hover:bg-granate-100">
+        <button type="button" disabled={soloLectura} onClick={() => onCambio(clave, null)} aria-label={rellenar(t.desmarcar, { celda: nombre })} className="rounded p-0.5 text-granate-700 hover:bg-granate-100">
           <X size={14} aria-hidden />
         </button>
       </div>

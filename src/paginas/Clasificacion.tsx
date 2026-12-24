@@ -10,6 +10,7 @@ import { Avatar, ChipSituacion } from '@/componentes/juego/Integrante'
 import { contarInsignias } from '@/componentes/juego/VitrinaInsignias'
 import { rellenar } from '@/textos/rellenar'
 import textos from '@/textos/es-CL.json'
+import { MODO_SERVIDOR } from '@/servidor/cliente'
 import { Desplazable } from '@/componentes/ui/Desplazable'
 
 // Tabla de clasificación colaborativa por cuadrilla (RF-10, §6.2): puntos, misiones completadas,
@@ -38,6 +39,13 @@ export default function Clasificacion() {
     return (
       <Pagina>
         <p className="mt-4 text-tierra-600">{t.cargando}</p>
+      </Pagina>
+    )
+
+  if (curso.cuadrillas.length === 0)
+    return (
+      <Pagina>
+        <p className="mt-4 text-tierra-600">{textos.servidor.sinCuadrillas}</p>
       </Pagina>
     )
 
@@ -158,7 +166,7 @@ export default function Clasificacion() {
         <li>{t.orden}</li>
         <li>{rellenar(t.insigniasNota, { total: INSIGNIAS_POSIBLES })}</li>
         <li>{t.precisionNota}</li>
-        <li>{t.simulado}</li>
+        {!MODO_SERVIDOR && <li>{t.simulado}</li>}
       </ul>
     </Pagina>
   )

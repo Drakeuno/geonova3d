@@ -10,14 +10,16 @@ type TablaXp = Parametros['xp']
 /** Las misiones grupales (2.3 y 3.3) y los bonus grupales suman a la cuadrilla, no a cada persona. */
 export type Ambito = 'individual' | 'cuadrilla'
 
-export type TipoMovimiento =
-  | 'mision'
-  | 'lecturas-exactas'
-  | 'bonus-precision'
-  | 'bonus-primera-sin-errores'
-  | 'bonus-cooperativa'
-  | 'bonus-ayuda'
-  | 'penalizacion-tachadura'
+export const TIPOS_MOVIMIENTO = [
+  'mision',
+  'lecturas-exactas',
+  'bonus-precision',
+  'bonus-primera-sin-errores',
+  'bonus-cooperativa',
+  'bonus-ayuda',
+  'penalizacion-tachadura',
+] as const
+export type TipoMovimiento = (typeof TIPOS_MOVIMIENTO)[number]
 
 export interface MovimientoXp {
   tipo: TipoMovimiento
@@ -93,7 +95,15 @@ export function puntajeCuadrilla(xpIndividuales: number[], movimientosCuadrilla:
   if (xpIndividuales.length < 3 || xpIndividuales.length > 4) {
     throw new RangeError(`Una cuadrilla tiene 3 o 4 integrantes, no ${xpIndividuales.length}`)
   }
-  const promedio = xpIndividuales.reduce((s, x) => s + x, 0) / xpIndividuales.length
+  return promedioMasBonus(xpIndividuales, movimientosCuadrilla)
+}
+
+/**
+ * La misma cuenta para una cuadrilla de cualquier tamaño: en un curso real puede quedar una fuera de lo
+ * previsto (el docente ve el aviso) y la clasificación no puede caerse por eso.
+ */
+export function promedioMasBonus(xpIndividuales: number[], movimientosCuadrilla: MovimientoXp[]): number {
+  const promedio = xpIndividuales.reduce((s, x) => s + x, 0) / Math.max(1, xpIndividuales.length)
   return redondearMedioArriba(promedio) + suma(movimientosCuadrilla, 'cuadrilla')
 }
 

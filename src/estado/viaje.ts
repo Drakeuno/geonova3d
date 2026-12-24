@@ -7,9 +7,11 @@ import { entregar, iniciar, resolver, viajeInicial, type EstadoMision, type Prog
 import type { MovimientoXp } from '@/motor/puntaje'
 import { perfilVacio, type Desempeno, type EntradasCompensacion, type EntradasPerfil, type Evaluacion, type Formulario } from '@/misiones/tipos'
 import { useJuego } from './juego'
+import { persistencia, respaldo } from './respaldo'
 
 // Avance del viaje por estudiante, guardado en el navegador: estado de cada misión, el intento en
-// curso (su semilla repite las mismas lecturas al recargar) y la última evaluación.
+// curso (su semilla repite las mismas lecturas al recargar) y la última evaluación. Con servidor, estos
+// almacenes son la copia en memoria de lo que hay en la base (servidor/viaje.ts).
 
 const ORDEN = MISIONES.map((m) => m.id)
 /** Una sola instancia: los selectores de zustand deben devolver siempre la misma referencia. */
@@ -105,9 +107,9 @@ export const claveMision = (usuarioId: string, misionId: string) => `${usuarioId
 
 const semillaNueva = () => Math.floor(Math.random() * 1e9)
 
-const intentoNuevo = (numero: number): IntentoMision => ({
+export const intentoVacio = (numero: number, semilla: number): IntentoMision => ({
   numero,
-  semilla: semillaNueva(),
+  semilla,
   burbujas: {},
   niveladas: {},
   compensacion: {},
@@ -115,6 +117,7 @@ const intentoNuevo = (numero: number): IntentoMision => ({
   formularios: {},
   cooperativa: null,
 })
+const intentoNuevo = (numero: number) => intentoVacio(numero, semillaNueva())
 
 const viajeGuardado = (viajes: Record<string, Viaje>, usuarioId: string) => viajes[usuarioId] ?? VIAJE_INICIAL
 
@@ -131,7 +134,9 @@ export const useViaje = create<AlmacenViaje>()(
       logros: {},
       todasAbiertas: false,
 
-      comenzar: (usuarioId, misionId) =>
+      comenzar: (usuarioId, misionId) => {
+        const servidor = respaldo()
+        if (servidor) return servidor.comenzar(misionId)
         set((s) => {
           let viaje = viajeGuardado(s.viajes, usuarioId)
           const p = viaje[misionId]
@@ -142,9 +147,12 @@ export const useViaje = create<AlmacenViaje>()(
             viajes: { ...s.viajes, [usuarioId]: viaje },
             intentos: s.intentos[clave] ? s.intentos : { ...s.intentos, [clave]: intentoNuevo(1) },
           }
-        }),
+        })
+      },
 
-      nuevoIntento: (usuarioId, misionId) =>
+      nuevoIntento: (usuarioId, misionId) => {
+        const servidor = respaldo()
+        if (servidor) return servidor.nuevoIntento(misionId)
         set((s) => {
           const clave = claveMision(usuarioId, misionId)
           const viaje = viajeGuardado(s.viajes, usuarioId)
@@ -153,14 +161,17 @@ export const useViaje = create<AlmacenViaje>()(
             viajes: { ...s.viajes, [usuarioId]: enCurso },
             intentos: { ...s.intentos, [clave]: intentoNuevo((s.intentos[clave]?.numero ?? 0) + 1) },
           }
-        }),
+        })
+      },
 
-      actualizarIntento: (usuarioId, misionId, cambios) =>
+      actualizarIntento: (usuarioId, misionId, cambios) => {
         set((s) => {
           const clave = claveMision(usuarioId, misionId)
           const actual = s.intentos[clave]
           return actual ? { intentos: { ...s.intentos, [clave]: { ...actual, ...cambios } } } : s
-        }),
+        })
+        respaldo()?.intento(misionId)
+      },
 
       resolverEntrega: (usuarioId, misionId, evaluacion, recompensa) => {
         const s = get()
@@ -227,7 +238,7 @@ export const useViaje = create<AlmacenViaje>()(
 
       alternarTodasAbiertas: () => set((s) => ({ todasAbiertas: !s.todasAbiertas })),
     }),
-    { name: 'gn3d_viaje_v1' },
+    { name: 'gn3d_viaje_v1', ...persistencia },
   ),
 )
 

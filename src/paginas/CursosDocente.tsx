@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { Plus, RefreshCw } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Plus, RefreshCw, Trophy } from 'lucide-react'
 import { Campo } from '@/componentes/cuenta/Campo'
 import {
   abrirInscripcion,
@@ -80,6 +81,9 @@ function FichaCurso({ curso: c, ocupado, hacer }: { curso: CursoDocente; ocupado
       <h2 id={`curso-${c.id}`} className="text-xl font-bold text-tierra-900">
         {c.nombre} · {c.periodo}
       </h2>
+      <Link to={`/clasificacion?curso=${c.id}`} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-bosque-700 hover:underline">
+        <Trophy size={15} aria-hidden /> {t.clasificacion} <span className="sr-only">{c.nombre}</span>
+      </Link>
 
       <h3 className="mt-4 font-bold text-tierra-900">{t.inscripcion}</h3>
       {c.codigo ? (

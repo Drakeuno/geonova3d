@@ -13,6 +13,7 @@ import { PedidoAyuda } from '@/componentes/juego/PedidoAyuda'
 import { VitrinaInsignias, contarInsignias } from '@/componentes/juego/VitrinaInsignias'
 import { rellenar } from '@/textos/rellenar'
 import textos from '@/textos/es-CL.json'
+import { MODO_SERVIDOR } from '@/servidor/cliente'
 import { Desplazable } from '@/componentes/ui/Desplazable'
 
 // Mi cuadrilla (RF-06): puntaje promedio + bonus, integrantes, insignias, ayuda entre compañeros y
@@ -47,7 +48,7 @@ export default function Cuadrilla() {
   if (!yo)
     return (
       <Pagina>
-        <p className="text-tierra-600">{t.sinCuadrilla}</p>
+        <p className="text-tierra-600">{MODO_SERVIDOR ? textos.servidor.curso.sinCuadrilla : t.sinCuadrilla}</p>
       </Pagina>
     )
 
@@ -120,7 +121,7 @@ export default function Cuadrilla() {
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-tierra-900">
                     {i.nombre}{' '}
-                    <span className="text-xs font-normal text-tierra-600">({i.jugador ? t.tu : t.simulado})</span>
+                    {(i.jugador || !MODO_SERVIDOR) && <span className="text-xs font-normal text-tierra-600">({i.jugador ? t.tu : t.simulado})</span>}
                   </p>
                   <div className="mt-1">
                     <ChipSituacion situacion={i.situacion} />
@@ -144,7 +145,8 @@ export default function Cuadrilla() {
         <VitrinaInsignias integrante={integrante} />
       </section>
 
-      <section className="mt-6" aria-labelledby="titulo-ayuda">
+      {/* Las ayudas entre estudiantes reales llegan en la B5. */}
+      {!MODO_SERVIDOR && <section className="mt-6" aria-labelledby="titulo-ayuda">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 id="titulo-ayuda" className="flex items-center gap-2 text-xl font-bold text-tierra-900">
             <HandHelping size={22} className="text-bosque-700" aria-hidden /> {a.titulo}
@@ -160,7 +162,7 @@ export default function Cuadrilla() {
         <div className="mt-2">{listaPedidos(pedidos.filter((p) => p.c.id !== cuadrilla.id))}</div>
 
         {validas.length > 0 && <AyudasDadas ayudas={validas} curso={curso} />}
-      </section>
+      </section>}
 
       <MatrizMisiones cuadrilla={cuadrilla} />
 

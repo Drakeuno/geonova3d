@@ -4,6 +4,7 @@ import type { Parametros } from '@/datos/parametros'
 import type { EstacionPerfil } from '@/motor/perfil'
 import { parsearMetrosAMm, parsearNumero } from '@/motor/numeros'
 import { EJES_PERFIL, type EjePerfil, type EntradasPerfil } from '@/misiones/tipos'
+import { useSoloLectura } from '@/componentes/ui/soloLectura'
 import textos from '@/textos/es-CL.json'
 import { geometriaPerfil, planoSugeridoMm } from './geometriaPerfil'
 import { PerfilSvg, type RotulosPerfil } from './PerfilSvg'
@@ -39,6 +40,7 @@ export const rotuloEje = (eje: EjePerfil | '') => (eje ? t.ejes[eje] : '')
  * jugador) y plantilla del dibujo (escalas, plano de comparación, rótulos). El dibujo sale de la libreta.
  */
 export function PlanillaPerfil({ eje, estaciones, entradas, onCambio, parametros, estudiante, mision }: Props) {
+  const soloLectura = useSoloLectura()
   const idBase = useId()
   const fila = (id: string) => entradas.filas[id] ?? { progresiva: '', cota: '', parcial: '', acumulado: '' }
   const cambiarFila = (id: string, campo: keyof ReturnType<typeof fila>, valor: string) =>
@@ -102,6 +104,7 @@ export function PlanillaPerfil({ eje, estaciones, entradas, onCambio, parametros
                             aria-label={`${nombre}, ${id}`}
                             inputMode="decimal"
                             placeholder={i === 1 ? ejemplo : ''}
+                            disabled={soloLectura}
                             value={fila(id)[c]}
                             onChange={(e) => cambiarFila(id, c, e.target.value)}
                             className={claseEntrada}
@@ -123,14 +126,14 @@ export function PlanillaPerfil({ eje, estaciones, entradas, onCambio, parametros
           <div className="mt-2 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             <Campo etiqueta={t.dibujo.tituloPerfil} className="sm:col-span-2 lg:col-span-3">
               {(id) => (
-                <input id={id} value={entradas.titulo} onChange={(e) => cambiar('titulo', e.target.value)} placeholder={t.dibujo.ejemploTitulo} className={claseCampo} />
+                <input id={id} disabled={soloLectura} value={entradas.titulo} onChange={(e) => cambiar('titulo', e.target.value)} placeholder={t.dibujo.ejemploTitulo} className={claseCampo} />
               )}
             </Campo>
             <Campo etiqueta={t.dibujo.escalaH}>
               {(id) => (
                 <span className="flex items-center gap-1 font-mono">
                   1:
-                  <input id={id} inputMode="numeric" value={entradas.escalaH} onChange={(e) => cambiar('escalaH', e.target.value)} className={claseEntrada} />
+                  <input id={id} disabled={soloLectura} inputMode="numeric" value={entradas.escalaH} onChange={(e) => cambiar('escalaH', e.target.value)} className={claseEntrada} />
                 </span>
               )}
             </Campo>
@@ -138,13 +141,13 @@ export function PlanillaPerfil({ eje, estaciones, entradas, onCambio, parametros
               {(id) => (
                 <span className="flex items-center gap-1 font-mono">
                   1:
-                  <input id={id} inputMode="numeric" value={entradas.escalaV} onChange={(e) => cambiar('escalaV', e.target.value)} className={claseEntrada} />
+                  <input id={id} disabled={soloLectura} inputMode="numeric" value={entradas.escalaV} onChange={(e) => cambiar('escalaV', e.target.value)} className={claseEntrada} />
                 </span>
               )}
             </Campo>
             <Campo etiqueta={t.dibujo.plano}>
               {(id) => (
-                <input id={id} inputMode="decimal" placeholder="99,000" value={entradas.planoComparacion} onChange={(e) => cambiar('planoComparacion', e.target.value)} className={claseEntrada} />
+                <input id={id} disabled={soloLectura} inputMode="decimal" placeholder="99,000" value={entradas.planoComparacion} onChange={(e) => cambiar('planoComparacion', e.target.value)} className={claseEntrada} />
               )}
             </Campo>
             <Campo etiqueta={t.dibujo.ejeX}>
@@ -194,9 +197,11 @@ function Campo({ etiqueta, className = '', children }: { etiqueta: string; class
 }
 
 function SelectorEje({ id, valor, onCambio }: { id: string; valor: EjePerfil | ''; onCambio: (v: EjePerfil | '') => void }) {
+  const soloLectura = useSoloLectura()
   return (
     <select
       id={id}
+      disabled={soloLectura}
       value={valor}
       onChange={(e) => onCambio(e.target.value as EjePerfil | '')}
       className="w-full rounded-lg border border-tierra-300 bg-white px-2 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-bosque-500"

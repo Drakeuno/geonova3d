@@ -149,8 +149,27 @@ pnpm dev:servidor   # el juego con ingreso por cuenta (.env.servidor); `pnpm dev
 
 Las cuentas de prueba están en `supabase/seed.sql` (`docente@demo.test`, `camila@demo.test`…). Nadie
 se registra solo. El rol docente lo da el administrador, con la cuenta ya creada:
-`select app.hacer_docente('persona@ejemplo.cl');`. Por ahora el servidor guarda cuentas, cursos,
-cuadrillas e inscripciones; el avance del juego todavía queda en el navegador.
+`select app.hacer_docente('persona@ejemplo.cl');`.
+
+Con cuentas, la libreta, los formularios, el avance y el XP quedan en el servidor, y se puede seguir
+desde otro computador. En el navegador solo quedan la sesión y lo que esté esperando a guardarse,
+hasta cerrar la pestaña:
+
+- Cada anotación se envía en orden. Si se corta la red, el juego avisa, deja seguir y guarda al
+  volver la conexión, sin repetir filas. Para entregar sí hace falta conexión.
+- **Evalúa el servidor.** El navegador solo dice qué intento entrega; la función
+  `supabase/functions/entregar` relee la libreta en la base y la corrige con el mismo motor del
+  juego. Si algo cambió mientras se evaluaba, no registra nada y pide entregar de nuevo.
+- Una misión aprobada queda en solo lectura; para rejugarla se empieza un intento nuevo.
+- La cuadrilla y la clasificación usan datos reales. De los compañeros se ve el nombre, el XP total
+  y las misiones aprobadas, no sus fallas. Una misión grupal vale una vez por cuadrilla.
+
+Todavía no están con cuentas: el veredicto de la comisión (la 3.2 y la 3.3 quedan «en evaluación»),
+el seguimiento y la configuración del docente, las ayudas y la 2.3 entre estudiantes reales (se juega
+con la cuadrilla simulada). Los terrenos aún se descargan con el sitio.
+
+El motor que usa la función se genera con `pnpm funciones` (`db:start` ya lo hace). Hay que repetirlo
+después de cambiar `src/motor`, `src/misiones` o `public/datos`.
 
 ## Valores verdaderos
 

@@ -43,8 +43,8 @@ select results_eq(
   $$ select p.proname::text collate "default" from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname in ('app', 'research', 'keys') and has_function_privilege('authenticated', p.oid, 'execute')
      order by 1 $$,
-  $$ values ('abrir_inscripcion'), ('cerrar_inscripcion'), ('comenzar_mision'), ('comparte_curso_con'), ('es_docente'), ('es_docente_de'), ('es_docente_del_estudiante'),
-            ('es_estudiante_de'), ('inscribirse'), ('misiones'), ('nuevo_intento'), ('participa_en'), ('puede_ayudar'),
+  $$ values ('abrir_inscripcion'), ('avance_curso'), ('cerrar_inscripcion'), ('comenzar_mision'), ('comparte_curso_con'), ('es_docente'), ('es_docente_de'), ('es_docente_del_estudiante'),
+            ('es_estudiante_de'), ('inscribirse'), ('mi_viaje'), ('misiones'), ('nuevo_intento'), ('participa_en'), ('puede_ayudar'),
             ('puede_dar_veredicto'), ('puede_editar_intento'), ('puede_ver_intento'), ('registrar_evento') $$,
   'una sesión solo llama las funciones previstas'
 );

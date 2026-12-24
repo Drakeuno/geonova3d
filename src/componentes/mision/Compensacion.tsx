@@ -4,6 +4,7 @@ import type { CierreCircuito } from '@/misiones/m12'
 import type { EntradasCompensacion } from '@/misiones/tipos'
 import { mmConSigno, textoTolerancia } from '@/misiones/comunes'
 import { rellenar } from '@/textos/rellenar'
+import { useSoloLectura } from '@/componentes/ui/soloLectura'
 import textos from '@/textos/es-CL.json'
 import { Desplazable } from '@/componentes/ui/Desplazable'
 
@@ -26,6 +27,7 @@ const claseEntrada =
  * reparte la corrección en proporción a la distancia acumulada, punto por punto.
  */
 export function Compensacion({ cierre, cotasLibreta, entradas, onCambio }: Props) {
+  const soloLectura = useSoloLectura()
   return (
     <section className="card overflow-hidden" aria-labelledby="titulo-compensacion">
       <header className="flex items-center gap-3 border-b border-tierra-200 bg-tierra-100/60 px-4 py-3">
@@ -82,6 +84,7 @@ export function Compensacion({ cierre, cotasLibreta, entradas, onCambio }: Props
                           aria-label={rellenar(t.correccionDe, { punto: p.punto })}
                           inputMode="decimal"
                           placeholder="−2"
+                          disabled={soloLectura}
                           value={e.correccion}
                           onChange={(ev) => cambiar('correccion', ev.target.value)}
                           aria-invalid={malCorreccion}
@@ -93,6 +96,7 @@ export function Compensacion({ cierre, cotasLibreta, entradas, onCambio }: Props
                           aria-label={rellenar(t.cotaCompensadaDe, { punto: p.punto })}
                           inputMode="decimal"
                           placeholder="100,583"
+                          disabled={soloLectura}
                           value={e.cota}
                           onChange={(ev) => cambiar('cota', ev.target.value)}
                           aria-invalid={malCota}

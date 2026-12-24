@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { xpIndividual, type MovimientoXp } from '@/motor/puntaje'
 import type { AyudaRegistrada } from '@/motor/cuadrillas'
+import { persistencia } from './respaldo'
 
 // Movimientos de XP por persona y ayudas entre compañeros. Cuadrillas, insignias y clasificación se
 // calculan desde aquí y el viaje (`estado/cuadrillas.ts`).
@@ -24,7 +25,7 @@ export const useJuego = create<AlmacenJuego>()(
         set((s) => ({ movimientos: { ...s.movimientos, [usuarioId]: [...(s.movimientos[usuarioId] ?? []), movimiento] } })),
       registrarAyuda: (ayuda) => set((s) => (s.ayudas.some((a) => a.id === ayuda.id) ? s : { ayudas: [...s.ayudas, ayuda] })),
     }),
-    { name: 'gn3d_juego_v1' },
+    { name: 'gn3d_juego_v1', ...persistencia },
   ),
 )
 

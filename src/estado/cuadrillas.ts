@@ -5,6 +5,8 @@ import { MISIONES } from '@/datos/misiones'
 import { ayudaSimulada, calcularCurso, proximoCambio, type AvanceJugador, type AyudaRegistrada } from '@/motor/cuadrillas'
 import type { MovimientoXp } from '@/motor/puntaje'
 import type { Viaje } from '@/motor/progreso'
+import { MODO_SERVIDOR } from '@/servidor/cliente'
+import { useCursoServidor } from '@/servidor/avance'
 import { useJuego } from './juego'
 import { useParametros } from './parametros'
 import { claveMision, useViaje, type EvaluacionGuardada, type Logro } from './viaje'
@@ -71,7 +73,7 @@ function useAhora(ayudas: AyudaRegistrada[]) {
   return ahora
 }
 
-export function useCurso() {
+function useCursoDemo() {
   const { roster, error } = useRoster()
   const { parametros } = useParametros()
   const viajes = useViaje((s) => s.viajes)
@@ -91,6 +93,9 @@ export function useCurso() {
 
   return { curso, ayudas, error }
 }
+
+/** El curso real, con servidor; si no, el simulado de la demo. */
+export const useCurso: typeof useCursoDemo = MODO_SERVIDOR ? useCursoServidor : useCursoDemo
 
 /** Enviar ayuda a un compañero. Hoy todos los compañeros son simulados: aceptan y aprueban solos. */
 export function useAyudar(ayudanteId: string | null) {
