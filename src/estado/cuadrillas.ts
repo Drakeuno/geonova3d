@@ -7,6 +7,7 @@ import type { MovimientoXp } from '@/motor/puntaje'
 import type { Viaje } from '@/motor/progreso'
 import { MODO_SERVIDOR } from '@/servidor/cliente'
 import { useCursoServidor } from '@/servidor/avance'
+import { useAccionesAyuda } from '@/servidor/ayudas'
 import { useJuego } from './juego'
 import { useParametros } from './parametros'
 import { claveMision, useViaje, type EvaluacionGuardada, type Logro } from './viaje'
@@ -97,8 +98,8 @@ function useCursoDemo() {
 /** El curso real, con servidor; si no, el simulado de la demo. */
 export const useCurso: typeof useCursoDemo = MODO_SERVIDOR ? useCursoServidor : useCursoDemo
 
-/** Enviar ayuda a un compañero. Hoy todos los compañeros son simulados: aceptan y aprueban solos. */
-export function useAyudar(ayudanteId: string | null) {
+/** Enviar ayuda a un compañero. En la demo son simulados: aceptan y aprueban solos. */
+function useAyudarDemo(ayudanteId: string | null) {
   const { roster } = useRoster()
   const registrar = useJuego((s) => s.registrarAyuda)
   return useCallback(
@@ -109,3 +110,5 @@ export function useAyudar(ayudanteId: string | null) {
     [roster, ayudanteId, registrar],
   )
 }
+
+export const useAyudar: typeof useAyudarDemo = MODO_SERVIDOR ? () => useAccionesAyuda().enviar : useAyudarDemo

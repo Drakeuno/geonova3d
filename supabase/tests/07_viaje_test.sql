@@ -106,8 +106,8 @@ select is(jsonb_array_length(:'avance'::jsonb -> 'grupales'), 1, 'la grupal cuen
 select is(jsonb_array_length(:'avance'::jsonb #> '{grupales,0,movimientos}'), 2, 'con su XP y su bonus');
 select results_eq(format($$ select e ->> 'nombre', (e ->> 'xp')::int, e -> 'aprobadas' from jsonb_array_elements(%L::jsonb -> 'estudiantes') e $$, :'avance'),
   $$ values ('Camila Reyes', 275, '["1.1", "2.3"]'::jsonb), ('Diego Soto', 0, '["2.3"]'::jsonb) $$, 'de cada compañero, XP total y misiones aprobadas');
-select is((select count(*)::int from (select distinct k from jsonb_array_elements(:'avance'::jsonb -> 'estudiantes') e, jsonb_object_keys(e) k) x), 5,
-  'y nada más: ni fallas ni detalle');
+select is((select count(*)::int from (select distinct k from jsonb_array_elements(:'avance'::jsonb -> 'estudiantes') e, jsonb_object_keys(e) k) x), 7,
+  'y nada más que a cuántos ayudó y si pide ayuda: ni fallas ni detalle');
 
 -- Quien no participa no ve nada; el docente del curso sí.
 select pruebas.entrar(:'ajena');

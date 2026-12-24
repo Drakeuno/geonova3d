@@ -32,7 +32,7 @@ interface Props {
   viajes: Record<string, Viaje>
   fallasAntesDePista: number
   onIrComision: () => void
-  /** Curso con cuentas: sin compañeros simulados y, hasta la B5, sin ayudas. */
+  /** Curso con cuentas: sin compañeros simulados. */
   real?: boolean
 }
 
@@ -61,7 +61,7 @@ export function Seguimiento({ curso, viajes, fallasAntesDePista, onIrComision, r
         <li className="chip bg-tierra-100 text-tierra-800">{rellenar(t.resumen.estudiantes, { n: estudiantes })}</li>
         <li className="chip bg-buey-100 text-buey-800">{rellenar(t.resumen.defensas, { n: cuenta('defensa') })}</li>
         <li className="chip bg-granate-100 text-granate-700">{rellenar(t.resumen.pistas, { n: cuenta('pista') })}</li>
-        {!real && <li className="chip bg-granate-100 text-granate-700">{rellenar(t.resumen.atascados, { n: cuenta('atascado') })}</li>}
+        <li className="chip bg-granate-100 text-granate-700">{rellenar(t.resumen.atascados, { n: cuenta('atascado') })}</li>
       </ul>
 
       <div className="card mt-4 p-4">
@@ -105,7 +105,7 @@ export function Seguimiento({ curso, viajes, fallasAntesDePista, onIrComision, r
       <div className="mt-3">
         <p className="text-xs font-semibold uppercase tracking-wide text-tierra-600">{t.leyenda}</p>
         <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-tierra-700">
-          {(Object.keys(ICONO) as EstadoCelda[]).filter((e) => !real || e !== 'atascado').map((e) => {
+          {(Object.keys(ICONO) as EstadoCelda[]).map((e) => {
             const [Icono, color] = ICONO[e]
             return (
               <li key={e} className="flex items-center gap-1">
@@ -142,7 +142,7 @@ function TablaCuadrilla({ cuadrilla: c, posicion, total, viajes, real }: { cuadr
             ))}
             <col className="w-20" />
             <col className="w-20" />
-            {!real && <col className="w-20" />}
+            <col className="w-20" />
           </colgroup>
           <thead>
             <tr className="border-b border-tierra-200 text-xs uppercase tracking-wide text-tierra-600">
@@ -160,11 +160,9 @@ function TablaCuadrilla({ cuadrilla: c, posicion, total, viajes, real }: { cuadr
               <th scope="col" className="px-2 py-2 text-center">
                 {t.insignias}
               </th>
-              {!real && (
-                <th scope="col" className="px-4 py-2 text-center">
-                  {t.ayudo}
-                </th>
-              )}
+              <th scope="col" className="px-4 py-2 text-center">
+                {t.ayudo}
+              </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-tierra-100">
@@ -195,7 +193,7 @@ function TablaCuadrilla({ cuadrilla: c, posicion, total, viajes, real }: { cuadr
                 })}
                 <td className="px-2 py-2 text-right font-mono font-semibold">{xp(i.xp)}</td>
                 <td className="px-2 py-2 text-center font-mono">{contarInsignias(i).n}</td>
-                {!real && <td className="px-4 py-2 text-center font-mono">{i.ayudados}</td>}
+                <td className="px-4 py-2 text-center font-mono">{i.ayudados}</td>
               </tr>
             ))}
           </tbody>
@@ -209,7 +207,7 @@ function exportar(curso: Curso, viajes: Record<string, Viaje>, real: boolean) {
   const c = t.csv
   /** Columnas que solo tienen sentido en la demo. */
   const demo = <T,>(v: T) => (real ? [] : [v])
-  const cabecera = [c.cuadrilla, c.integrante, ...demo(c.simulado), c.xp, c.insignias, c.aprobadas, ...demo(c.ayudados), c.puntosCuadrilla, ...MISIONES.map((m) => rellenar(c.mision, { id: m.id }))]
+  const cabecera = [c.cuadrilla, c.integrante, ...demo(c.simulado), c.xp, c.insignias, c.aprobadas, c.ayudados, c.puntosCuadrilla, ...MISIONES.map((m) => rellenar(c.mision, { id: m.id }))]
   const filas = curso.cuadrillas.flatMap((q) =>
     q.integrantes.map((i) => [
       q.nombre,
@@ -218,7 +216,7 @@ function exportar(curso: Curso, viajes: Record<string, Viaje>, real: boolean) {
       i.xp,
       contarInsignias(i).n,
       i.insignias.length,
-      ...demo(i.ayudados),
+      i.ayudados,
       q.puntos,
       ...MISIONES.map((m) => {
         const { estado, fallas } = celda(i, q, m, viajes[i.id])

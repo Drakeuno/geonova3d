@@ -5,14 +5,16 @@ import type { RegistroLibreta } from '@/motor/libreta'
 import { formatearMm } from '@/motor/numeros'
 import { bitacora, cierreDeTramo, otroTramo, type NotaBitacora } from '@/misiones/m23'
 import { mmConSigno, textoTolerancia } from '@/misiones/comunes'
-import type { EstadoSesion } from '@/estado/sesionCooperativa'
+import type { EstadoSesion, ModoSesion } from '@/estado/sesionCooperativa'
 import { TablaLibreta } from '@/componentes/libreta/TablaLibreta'
 import { vistaLibreta } from '@/componentes/libreta/vistaLibreta'
 import { rellenar } from '@/textos/rellenar'
 import textos from '@/textos/es-CL.json'
+import { DejarDeEsperar } from './ElegirEncuentro'
 import { Campo, Opciones, Subtitulo, TarjetaEtapa, TextoLargo, type PropsFormulario } from './Formulario'
 
 const t = textos.cooperativa
+const e = textos.servidor.encuentro
 
 const nombrePunto = (e: Escenario, id: string) => e.puntos.find((p) => p.id === id)?.nombre ?? id
 
@@ -73,7 +75,7 @@ interface Props extends PropsFormulario {
   tramo: Tramo
   registroPropio: RegistroLibreta
   lecturasPropias: LecturaPlanificada[]
-  modo: 'simulada' | 'ventanas'
+  modo: ModoSesion
   codigo: string | null
   toleranciaMm: number
   coeficienteMm: number
@@ -83,7 +85,7 @@ export function PuntoDeEncuentro({ estado: s, escenario, tramo, registroPropio, 
   const otro = otroTramo(tramo)
   const c = s.companero
   const estadoOtra = !c.conectada
-    ? t.estado.esperandoVentana
+    ? modo === 'estudiantes' ? e.esperando : t.estado.esperandoVentana
     : c.registro && cierreDeTramo(c.registro, c.lecturas, coeficienteMm)
       ? t.estado.cerro
       : c.enM
@@ -102,12 +104,18 @@ export function PuntoDeEncuentro({ estado: s, escenario, tramo, registroPropio, 
           estado={s.cotaMPropia === null ? t.estado.nivelando : t.estado.llegasteAM}
         />
         <EstadoCuadrilla
-          titulo={rellenar(c.simulado ? t.otraSimulada : t.otraVentana, { tramo: otro })}
+          titulo={c.quien ? rellenar(e.otra, { tramo: otro, ...c.quien }) : rellenar(c.simulado ? t.otraSimulada : modo === 'estudiantes' ? e.otraSinNombre : t.otraVentana, { tramo: otro })}
           detalle={rellenar(t.parteDe, { punto: nombrePunto(escenario, otro === 'A' ? 'C' : 'R') })}
           estado={estadoOtra}
           alerta={!c.conectada}
         />
       </div>
+      {modo === 'estudiantes' && !c.conectada && registroPropio.filas.length === 0 && <DejarDeEsperar />}
+      {c.abandono && (
+        <p role="alert" className="rounded-xl bg-granate-100 p-3 text-sm font-semibold text-granate-700">
+          {e.abandono}
+        </p>
+      )}
       {modo === 'ventanas' && codigo && <p className="text-sm text-tierra-600">{rellenar(t.codigoSesion, { codigo })}</p>}
 
       <div>

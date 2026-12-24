@@ -1,6 +1,7 @@
 import auditoriaJson from '../../public/datos/auditoria.json'
 import { esquemaAuditoria, estacionesAuditoria, type DatosAuditoria } from '@/datos/auditoria'
 import type { Parametros, PielActo2 } from '@/datos/parametros'
+import type { Tramo } from '@/motor/cooperativa'
 import { pendientePct } from '@/motor/desniveles'
 import { cotaVerdaderaMm, estacionesDelEje, leerEscenario, type Escenario, type LecturaPlanificada } from '@/motor/escenarios'
 import { rangoDesdeParametros, type RangoLectura } from '@/motor/lecturas'
@@ -61,15 +62,17 @@ function libretaDe(lecturas: LecturaPlanificada[], pr: RegistroLibreta['pr'], le
   return registro
 }
 
-export function resolverMision(id: IdMisionJugable, semilla: number, parametros: Parametros, terrenos: TerrenosDePrueba, piel?: PielActo2): Solucion {
+export function resolverMision(id: IdMisionJugable, semilla: number, parametros: Parametros, terrenos: TerrenosDePrueba, piel?: PielActo2, encuentro?: Tramo): Solucion {
+  // 2.3: el tramo del encuentro; sin él, el A con la otra cuadrilla simulada.
+  const tramo = encuentro ?? 'A'
   const rango = rangoDesdeParametros(parametros.lectura)
-  const config = configMision(id, opcionesDelIntento(parametros, { piel }, 'A'))
+  const config = configMision(id, opcionesDelIntento(parametros, { piel }, tramo))
   const escenario = terrenos.escenario(config.escenario, rango)
-  const prep = config.etapa === 'cooperativa' ? prepararSesion(escenario, rango, semilla, ['A'], parametros.errorGroseroMm) : null
-  const libretas = partesDelIntento(config, escenario, rango, semilla, prep, 'A').map((p) => ({
+  const prep = config.etapa === 'cooperativa' ? prepararSesion(escenario, rango, semilla, encuentro ? ['A', 'B'] : ['A'], parametros.errorGroseroMm) : null
+  const libretas = partesDelIntento(config, escenario, rango, semilla, prep, tramo).map((p) => ({
     parte: p.id,
     lecturas: p.lecturas,
-    registro: libretaDe(p.lecturas, p.pr, (l) => l.verdaderaMm + (prep ? desplazamientoDelEvento(prep, 'A', l) : 0)),
+    registro: libretaDe(p.lecturas, p.pr, (l) => l.verdaderaMm + (prep ? desplazamientoDelEvento(prep, tramo, l) : 0)),
   }))
   const s: Solucion = { libretas, formulario: {}, compensacion: {}, perfil: perfilVacio() }
 

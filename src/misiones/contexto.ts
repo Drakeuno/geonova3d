@@ -5,8 +5,8 @@ import { cotaVerdaderaMm, planificarRecorrido, type Escenario, type LecturaPlani
 import type { RangoLectura } from '@/motor/lecturas'
 import type { ModoCalculo, RegistroLibreta } from '@/motor/libreta'
 import type { ConfigMision } from './definiciones'
-import { cotaDeM, libretaSimulada, otroTramo, type PreparacionSesion } from './m23'
-import type { SesionCooperativa } from './tipos'
+import { cotaDeM, libretaSimulada, otroTramo, resolucionDe, type PreparacionSesion } from './m23'
+import type { Formulario, SesionCooperativa } from './tipos'
 
 // Lo que un intento determina por su semilla: sus lecturas y sus libretas. Lo usan la página de la
 // misión y la función del servidor que evalúa la entrega, para que las dos vean exactamente lo mismo.
@@ -51,5 +51,22 @@ export function sesionSimulada(escenario: Escenario, prep: PreparacionSesion, tr
     evento: prep.evento,
     estacionDelEvento: prep.estacionDelEvento,
     companero: { simulado: true, registro: llego ? registroSimulado(escenario, prep, tramo, semilla) : null, lecturas: prep.lecturas[otroTramo(tramo)], resolucion: null },
+  }
+}
+
+/** 2.3 entre dos cuadrillas reales. `libreta`: la de la otra, que se arma con la cota conocida de su tramo. */
+export function sesionReal(
+  escenario: Escenario,
+  prep: PreparacionSesion,
+  tramo: Tramo,
+  libreta: ((pr: RegistroLibreta['pr']) => RegistroLibreta) | null,
+  formulario: Formulario,
+): SesionCooperativa {
+  const lecturas = prep.lecturas[otroTramo(tramo)]
+  return {
+    tramo,
+    evento: prep.evento,
+    estacionDelEvento: prep.estacionDelEvento,
+    companero: { simulado: false, registro: libreta ? libreta(prDe(escenario, lecturas)) : null, lecturas, resolucion: resolucionDe(formulario) },
   }
 }

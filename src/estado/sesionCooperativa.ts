@@ -3,9 +3,8 @@ import type { Tramo } from '@/motor/cooperativa'
 import { mismoNombre } from '@/motor/desniveles'
 import { cotaVerdaderaMm, type Escenario, type LecturaPlanificada } from '@/motor/escenarios'
 import { calcularRegistro, registrarFila, registroVacio, type DatosFila, type RegistroLibreta } from '@/motor/libreta'
-import { parsearMetrosAMm, type Mm } from '@/motor/numeros'
-import { CAUSAS } from '@/motor/cooperativa'
-import { cotaDeM, desplazamientoDelEvento, idaDe, libretaSimulada, otroTramo, PUNTO_ENCUENTRO, type PreparacionSesion } from '@/misiones/m23'
+import type { Mm } from '@/motor/numeros'
+import { cotaDeM, desplazamientoDelEvento, idaDe, libretaSimulada, otroTramo, PUNTO_ENCUENTRO, resolucionDe, type PreparacionSesion } from '@/misiones/m23'
 import type { Formulario, ResolucionPublica, SesionCooperativa } from '@/misiones/tipos'
 import { useCanalCooperativo, type EstadoCuadrilla } from './canalCooperativo'
 
@@ -35,6 +34,9 @@ export function useTramoVentana(clave: string): [Tramo | null, (t: Tramo | null)
   return [tramo, guardar]
 }
 
+/** Con quién se juega: el juego, otra ventana de este equipo u otra cuadrilla del curso (con cuentas). */
+export type ModoSesion = 'simulada' | 'ventanas' | 'estudiantes'
+
 const prDe = (escenario: Escenario, lecturas: LecturaPlanificada[]) => ({ punto: lecturas[0].punto, cotaMm: cotaVerdaderaMm(escenario, lecturas[0].punto) })
 
 /** Arma una libreta a partir de las filas que anunció la otra ventana. */
@@ -42,17 +44,10 @@ function registroDesdeFilas(pr: RegistroLibreta['pr'], filas: DatosFila[]): Regi
   return filas.reduce((r, f, i) => registrarFila(r, f, i), registroVacio(pr))
 }
 
-/** Resolución propia, para anunciarla a la otra cuadrilla cuando está completa. */
-export function resolucionDe(f: Formulario): ResolucionPublica | null {
-  const cotaComunMm = parsearMetrosAMm(f.cotaComun ?? '')
-  if ((f.tramo !== 'A' && f.tramo !== 'B') || !f.estacion || !(CAUSAS as readonly string[]).includes(f.causa ?? '') || cotaComunMm === null) return null
-  return { tramo: f.tramo, estacion: f.estacion, causa: f.causa, cotaComunMm, documentada: (f.procedimiento ?? '').trim().length >= 40 }
-}
-
 export interface Companero {
   tramo: Tramo
   simulado: boolean
-  /** Ventanas: hay señal de la otra ventana. La simulada siempre está. */
+  /** Hay señal de la otra ventana, o alguien se sumó al encuentro. La simulada siempre está. */
   conectada: boolean
   /** Llegó a su última postura de ida: ya puede leer M. */
   enM: boolean
@@ -60,6 +55,20 @@ export interface Companero {
   registro: RegistroLibreta | null
   lecturas: LecturaPlanificada[]
   resolucion: ResolucionPublica | null
+  /** Con estudiantes reales: quién lleva el otro tramo. */
+  quien?: { nombre: string; cuadrilla: string }
+  /** Con estudiantes reales: empezó otro intento y ya no terminará este tramo. */
+  abandono?: boolean
+}
+
+/** La otra cuadrilla según el servidor (`servidor/encuentro.ts`). Sin libreta hasta anotar M. */
+export interface CompaneroReal {
+  nombre: string
+  cuadrilla: string
+  vigentes: number
+  abandono: boolean
+  libreta: ((pr: RegistroLibreta['pr']) => RegistroLibreta) | null
+  formulario: Formulario
 }
 
 export interface EstadoSesion {
@@ -78,7 +87,9 @@ interface Opciones {
   escenario: Escenario
   prep: PreparacionSesion | null
   tramo: Tramo
-  modo: 'simulada' | 'ventanas'
+  modo: ModoSesion
+  /** Con estudiantes reales, la otra cuadrilla (null: aún nadie se suma). */
+  real?: CompaneroReal | null
   codigo: string | null
   semilla: number
   registroPropio: RegistroLibreta
@@ -135,6 +146,18 @@ export function useEstadoSesion(o: Opciones): EstadoSesion | null {
       registro: cotaMPropia !== null ? simulada : null,
       lecturas: lecturasOtro,
       resolucion: null,
+    }
+  } else if (o.modo === 'estudiantes') {
+    const r = o.real ?? null
+    companero = {
+      tramo: otro,
+      simulado: false,
+      conectada: r !== null,
+      enM: (r?.vigentes ?? 0) >= paradaAntesDeM,
+      registro: cotaMPropia !== null && r?.libreta ? r.libreta(prDe(o.escenario, lecturasOtro)) : null,
+      lecturas: lecturasOtro,
+      resolucion: r ? resolucionDe(r.formulario) : null,
+      ...(r && { quien: { nombre: r.nombre, cuadrilla: r.cuadrilla }, abandono: r.abandono }),
     }
   } else {
     const registro = deLaVentana ? registroDesdeFilas(prDe(o.escenario, lecturasOtro), deLaVentana.filas) : null

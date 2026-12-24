@@ -3,6 +3,7 @@ import { persist } from 'zustand/middleware'
 import { MISIONES } from '@/datos/misiones'
 import type { PielActo2 } from '@/datos/parametros'
 import type { Burbuja } from '@/motor/burbuja'
+import type { Tramo } from '@/motor/cooperativa'
 import { entregar, iniciar, resolver, viajeInicial, type EstadoMision, type ProgresoMision, type Viaje } from '@/motor/progreso'
 import type { MovimientoXp } from '@/motor/puntaje'
 import { perfilVacio, type Desempeno, type EntradasCompensacion, type EntradasPerfil, type Evaluacion, type Formulario } from '@/misiones/tipos'
@@ -32,8 +33,8 @@ export interface IntentoMision {
    * antes de F5 no lo tienen.
    */
   formularios?: Record<string, Formulario>
-  /** 2.3: con una cuadrilla simulada o con otra ventana del mismo equipo (código de sesión). */
-  cooperativa?: { modo: 'simulada' | 'ventanas'; codigo: string | null } | null
+  /** 2.3: con una cuadrilla simulada o con otra ventana del mismo equipo (código de sesión); con cuentas, con otra cuadrilla del curso. */
+  cooperativa?: { modo: 'simulada' | 'ventanas'; codigo: string | null } | { modo: 'estudiantes'; codigo: null; tramo: Tramo } | null
   /**
    * 2.1: piel del Acto 2 con que empezó el intento. Si el docente la cambia, rige desde el intento
    * siguiente: la libreta en curso no queda sobre otro terreno.

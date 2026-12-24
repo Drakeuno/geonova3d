@@ -44,12 +44,15 @@ import { Compensacion } from '@/componentes/mision/Compensacion'
 import { Entrega } from '@/componentes/mision/Entrega'
 import { DecisionAgua, DecisionCeroCota, DecisionPehuen } from '@/componentes/mision/EtapasDecision'
 import { InformeDetective } from '@/componentes/mision/InformeDetective'
+import { ElegirEncuentro } from '@/componentes/mision/ElegirEncuentro'
 import { ElegirCuadrilla, ElegirModo, PuntoDeEncuentro } from '@/componentes/mision/PuntoDeEncuentro'
 import { PlanillaPerfil } from '@/componentes/perfil/PlanillaPerfil'
 import { ChipMetal } from '@/componentes/ui/ChipMetal'
 import { SoloLectura } from '@/componentes/ui/soloLectura'
+import { AyudasRecibidas } from '@/componentes/juego/AyudaPropia'
 import { ChipGuardado } from '@/componentes/layout/EstadoGuardado'
 import { MODO_SERVIDOR } from '@/servidor/cliente'
+import { useCompaneroReal } from '@/servidor/encuentro'
 import { entregarEnServidor } from '@/servidor/viaje'
 import { rellenar } from '@/textos/rellenar'
 import textos from '@/textos/es-CL.json'
@@ -114,7 +117,11 @@ function AbrirMision({ id, mision, usuario }: { id: IdMisionJugable; mision: Mis
         </p>
       ) : parametros && intento ? (
         id === '2.3' ? (
-          <PrepararCooperativa id={id} mision={mision} usuario={usuario} parametros={parametros} intento={intento} />
+          MODO_SERVIDOR ? (
+            <PrepararEncuentro key={intento.numero} id={id} mision={mision} usuario={usuario} parametros={parametros} intento={intento} />
+          ) : (
+            <PrepararCooperativa id={id} mision={mision} usuario={usuario} parametros={parametros} intento={intento} />
+          )
         ) : (
           <Cargar id={id} mision={mision} usuario={usuario} parametros={parametros} intento={intento} tramo={null} />
         )
@@ -134,13 +141,25 @@ interface PropsCarga {
 }
 
 const SIMULADA = { modo: 'simulada', codigo: null } as const
+/** Con cuentas, sin encuentro en la base la otra cuadrilla es simulada. */
+const cooperativaDe = (intento: IntentoMision) => intento.cooperativa ?? (MODO_SERVIDOR ? SIMULADA : null)
 
-/** 2.3: antes de salir al terreno, cómo se juega (cuadrilla simulada u otra ventana) y qué cuadrilla es esta. */
+/** 2.3 con cuentas: con otra cuadrilla del curso o simulada. Se elige con la libreta en blanco; después queda así. */
+function PrepararEncuentro(p: PropsCarga) {
+  const [conSimulada, setConSimulada] = useState(false)
+  const empezada = useLibretas((s) => (s.registros[`${p.usuario.id}:${p.id}:${p.intento.numero}:A`]?.filas.length ?? 0) > 0)
+  const aprobada = useViajeDe(p.usuario.id)![p.id].estado === 'aprobada'
+  const coop = p.intento.cooperativa
+  if (coop?.modo === 'estudiantes') return <Cargar {...p} tramo={coop.tramo} />
+  if (conSimulada || empezada || aprobada) return <Cargar {...p} tramo="A" />
+  return <ElegirEncuentro onSimulada={() => setConSimulada(true)} />
+}
+
+/** 2.3 de la demo: antes de salir al terreno, cómo se juega (cuadrilla simulada u otra ventana) y qué cuadrilla es esta. */
 function PrepararCooperativa(p: PropsCarga) {
   const actualizarIntento = useViaje((s) => s.actualizarIntento)
   const [tramoVentana, setTramoVentana] = useTramoVentana(`gn3d_tramo:${p.usuario.id}:2.3:${p.intento.numero}`)
-  // Con cuentas, la otra cuadrilla es simulada hasta que se juegue entre estudiantes reales (B5).
-  const coop = MODO_SERVIDOR ? SIMULADA : p.intento.cooperativa
+  const coop = p.intento.cooperativa
   const elegir = (cooperativa: IntentoMision['cooperativa']) => actualizarIntento(p.usuario.id, p.id, { cooperativa })
 
   if (!coop) {
@@ -205,7 +224,7 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
   const rango = rangoDesdeParametros(parametros.lectura)
   const cooperativa = config.etapa === 'cooperativa'
   const varias = config.partes.length > 1
-  const coop = MODO_SERVIDOR ? SIMULADA : intento.cooperativa
+  const coop = cooperativaDe(intento)
   const modo = modoDelActo(parametros, mision.acto)
 
   // 2.3: lecturas de ambos tramos y evento sembrado salen de la semilla de la sesión. Con dos ventanas,
@@ -214,7 +233,7 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
   const prep = useMemo(
     () =>
       cooperativa
-        ? prepararSesion(escenario, rango, semillaSesion, coop?.modo === 'ventanas' ? ['A', 'B'] : [tramo], parametros.errorGroseroMm)
+        ? prepararSesion(escenario, rango, semillaSesion, coop && coop.modo !== 'simulada' ? ['A', 'B'] : [tramo], parametros.errorGroseroMm)
         : null,
     [cooperativa, escenario, rango.minimaMm, rango.maximaMm, semillaSesion, coop?.modo, tramo, parametros.errorGroseroMm], // eslint-disable-line react-hooks/exhaustive-deps
   )
@@ -271,6 +290,7 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
   const pr = principal?.pr ?? { punto: prEscenario.id, cotaMm: cotaVerdaderaMm(escenario, prEscenario.id) }
   const longitudM = principal ? longitudRecorridoM(principal.lecturas) : 0
   const T = toleranciaCierreMm(longitudM, parametros.toleranciaCierre.coeficienteMm)
+  const companeroReal = useCompaneroReal(cooperativa && coop?.modo === 'estudiantes' ? tramo : null)
   const sesion = useEstadoSesion({
     activa: cooperativa,
     escenario,
@@ -278,6 +298,7 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
     tramo,
     modo: coop?.modo ?? 'simulada',
     codigo: coop?.codigo ?? null,
+    real: companeroReal,
     semilla: semillaSesion,
     registroPropio: principal?.registro ?? registroVacio(pr),
     formulario,
@@ -503,6 +524,8 @@ function Jugar({ id, mision, usuario, escenario, parametros, dialogo, intento, c
         </button>
         {verEncargo && <DialogoCochayuyero lineas={dialogo.encargo} valores={valores} etiqueta={t.etiquetaEncargo} />}
       </div>
+
+      {MODO_SERVIDOR && !cerrada && <AyudasRecibidas mision={id} />}
 
       {!activa ? (
         <div className="mx-auto max-w-5xl space-y-4">

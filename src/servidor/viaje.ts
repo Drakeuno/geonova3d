@@ -71,10 +71,11 @@ const esquemaViaje = z.object({
   movimientos: z.array(esquemaMovimiento),
 })
 
-const intentoLocal = (i: Pick<IntentoServidor, 'numero' | 'semilla' | 'piel' | 'estado'>): IntentoMision => ({
+const intentoLocal = (i: Pick<IntentoServidor, 'numero' | 'semilla' | 'piel' | 'estado' | 'encuentro'>): IntentoMision => ({
   ...intentoVacio(i.numero, i.semilla),
   ...i.estado,
   ...(i.piel && { piel: i.piel }),
+  ...(i.encuentro && { cooperativa: { modo: 'estudiantes' as const, codigo: null, tramo: i.encuentro.tramo } }),
 })
 
 const claveLibreta = (usuarioId: string, i: Pick<IntentoServidor, 'mision_id' | 'numero'>, parte: string) =>
@@ -364,6 +365,33 @@ export function terrenoDeMision(mision: string, escenario: string) {
     pedido.catch(() => terrenos.delete(clave))
   }
   return pedido
+}
+
+// ── Encuentro de la 2.3 (servidor/encuentro.ts) ─────────────────────────────────────────────────
+
+/** Curso y último intento guardado de una misión, para pedir algo sobre él. */
+export function intentoGuardado(mision: string) {
+  const v = abierto
+  const numero = v && useViaje.getState().intentos[claveMision(v.usuarioId, mision)]?.numero
+  const intento = v?.intentos.get(`${mision}:${numero}`)
+  return v && intento ? { cursoId: v.cursoId, intento } : null
+}
+
+/** Cambia algo del viaje con una función de la base y relee cómo quedó. Devuelve el motivo si no se pudo. */
+export async function cambiarEnServidor(funcion: string, argumentos: Record<string, string>): Promise<string | null> {
+  const v = abierto
+  if (!v) return 'red'
+  try {
+    if (!(await v.cola.vaciar()) && v.cola.hayPendientes()) return 'red'
+    const sb = await obtenerCliente()
+    const r = await sb.rpc(funcion, argumentos)
+    const resultado = resultadoDe(r)
+    if (resultado === 'red') return 'red'
+    await releer(v)
+    return r.error?.message ?? null
+  } catch {
+    return 'red'
+  }
 }
 
 // ── Entregar ────────────────────────────────────────────────────────────────────────────────────

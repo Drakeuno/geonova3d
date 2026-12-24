@@ -43,10 +43,10 @@ select results_eq(
   $$ select p.proname::text collate "default" from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname in ('app', 'research', 'keys') and has_function_privilege('authenticated', p.oid, 'execute')
      order by 1 $$,
-  $$ values ('abrir_inscripcion'), ('avance_curso'), ('cerrar_inscripcion'), ('comenzar_mision'), ('comparte_curso_con'), ('es_docente'), ('es_docente_de'), ('es_docente_del_estudiante'),
+  $$ values ('abrir_encuentro'), ('abrir_inscripcion'), ('avance_curso'), ('cancelar_encuentro'), ('cerrar_inscripcion'), ('comenzar_mision'), ('companero_encuentro'), ('comparte_curso_con'), ('encuentros_abiertos'), ('es_docente'), ('es_docente_de'), ('es_docente_del_estudiante'),
             ('es_estudiante_de'), ('inscribirse'), ('mi_viaje'), ('misiones'), ('nuevo_intento'), ('panel_curso'), ('participa_en'), ('puede_ayudar'),
-            ('puede_cargar_evidencia'), ('puede_dar_veredicto'), ('puede_editar_intento'), ('puede_ver_evidencia'), ('puede_ver_intento'), ('registrar_evento'),
-            ('registrar_veredicto'), ('terreno_mision') $$,
+            ('puede_cargar_evidencia'), ('puede_dar_veredicto'), ('puede_editar_intento'), ('puede_pedir_ayuda'), ('puede_ver_evidencia'), ('puede_ver_intento'), ('registrar_evento'),
+            ('registrar_veredicto'), ('terreno_mision'), ('unirse_encuentro') $$,
   'una sesión solo llama las funciones previstas'
 );
 

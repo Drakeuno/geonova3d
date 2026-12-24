@@ -132,6 +132,46 @@ describe('las nueve misiones, bien resueltas y guardadas en la base', () => {
   })
 })
 
+describe('2.3 entre dos cuadrillas reales', () => {
+  const lado = (semilla: number, tramo: 'A' | 'B') => {
+    const sol = resolverMision('2.3', semilla, parametros, TERRENOS_DEMO, undefined, tramo)
+    const { registro } = sol.libretas[0]
+    const f = registro.filas.map((x): FilaServidor => ({
+      id: `${tramo}-${x.numero}`, parte: tramo.toLowerCase(), numero: x.numero, estacion: x.estacion, punto: x.punto, tipo: x.tipo, lectura_mm: x.lecturaMm,
+      distancia_m: x.distanciaM, desnivel_mm: x.desnivelMm, cota_mm: x.cotaMm, observaciones: '', corrige_a: null, en: x.numero, tachaduras: [],
+    }))
+    return { sol, f }
+  }
+  const entrega = (semilla: number, tramo: 'A' | 'B', companero: object | null) => {
+    const { sol, f } = lado(semilla, tramo)
+    const d = datos('2.3', f, { formularios: { [tramo]: sol.formulario } }, semilla)
+    return evaluar({ ...d, intento: { ...d.intento, encuentro: { tramo } }, companero })
+  }
+  const visto = (semilla: number, tramo: 'A' | 'B', cambios = {}) => {
+    const { sol, f } = lado(semilla, tramo)
+    return { nombre: 'Antonia', cuadrilla: 'Dos', vigentes: f.length, abandono: false, filas: f, formulario: sol.formulario, ...cambios }
+  }
+
+  it('cada una entrega su tramo y aprueba si las dos resolvieron lo mismo', () => {
+    for (const semilla of [3, 4, 5, 424242]) {
+      for (const [mio, otro] of [['A', 'B'], ['B', 'A']] as const) {
+        const r = entrega(semilla, mio, visto(semilla, otro))
+        expect(r.tipo === 'bloqueada' ? r.motivos : r.evaluacion.criterios.filter((c) => !c.ok)).toEqual([])
+      }
+    }
+  })
+  it('sin la otra cuadrilla, o con su tramo a medias, no se evalúa', () => {
+    expect(entrega(3, 'A', null)).toMatchObject({ tipo: 'bloqueada' })
+    const { f } = lado(3, 'B')
+    expect(entrega(3, 'A', visto(3, 'B', { filas: f.slice(0, 5) }))).toMatchObject({ tipo: 'bloqueada' })
+  })
+  it('si no acuerdan la cota, no aprueba', () => {
+    const { sol } = lado(3, 'B')
+    expect(entrega(3, 'A', visto(3, 'B', { formulario: { ...sol.formulario, cotaComun: '90,000' } }))).toMatchObject({ evaluacion: { aprobada: false, motivo: 'acuerdo' } })
+    expect(entrega(3, 'A', visto(3, 'B', { formulario: {} }))).toMatchObject({ evaluacion: { aprobada: false, motivo: 'acuerdo' } })
+  })
+})
+
 describe('misiones sin libreta o con dos', () => {
   it('3.1: corregir los 5 errores sembrados con esa semilla aprueba; con 4, no', () => {
     const a = prepararAuditoria(estacionesAuditoria(esquemaAuditoria.parse(auditoriaJson)), rango, 424242, parametros.errorGroseroMm)

@@ -34,6 +34,11 @@ describe('copias del juego en la base de datos', () => {
     expect(ids).toEqual(MISIONES.map((m) => m.id))
   })
 
+  it('no se pide ayuda en las misiones grupales', () => {
+    const grupales = migraciones.match(/p_mision <> all \(array\[([^\]]*)\]\)/)![1]
+    expect([...grupales.matchAll(/\d\.\d/g)].map((m) => m[0])).toEqual(MISIONES.filter((m) => m.insignia.grupal).map((m) => m.id))
+  })
+
   const jsonEntre = (marca: string) => JSON.parse(entreMarcas(marca).match(/'(\{[\s\S]*\})'::jsonb/)![1])
 
   it('cada misión usa el mismo terreno que en el juego', () => {

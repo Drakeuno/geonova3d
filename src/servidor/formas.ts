@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { TIPOS_MOVIMIENTO, type MovimientoXp } from '@/motor/puntaje'
 import type { DatosFila, FilaLibreta, RegistroLibreta } from '@/motor/libreta'
 import type { Burbuja } from '@/motor/burbuja'
+import type { Tramo } from '@/motor/cooperativa'
 import { PIELES_ACTO2 } from '@/datos/parametros'
 import type { Viaje } from '@/motor/progreso'
 import { perfilVacio, type EntradasPerfil } from '@/misiones/tipos'
@@ -53,11 +54,23 @@ export const esquemaIntento = z.object({
   numero: entero,
   semilla: entero,
   piel: z.enum(PIELES_ACTO2).nullable(),
+  /** 2.3 entre dos cuadrillas reales: qué tramo lleva este intento. */
+  encuentro: z.object({ tramo: z.enum(['A', 'B']) }).nullish(),
   estado: esquemaEstado,
   filas: z.array(esquemaFila),
   borradores: z.record(texto, z.record(texto, z.unknown())),
 })
 export type IntentoServidor = z.infer<typeof esquemaIntento>
+
+/** La otra cuadrilla de un encuentro (`app.companero_de`): su libreta llega recién con M anotada. */
+export const esquemaCompanero = z.object({
+  nombre: texto,
+  cuadrilla: texto.nullable(),
+  vigentes: entero,
+  abandono: z.boolean(),
+  filas: z.array(esquemaFila).nullable(),
+  formulario: z.record(texto, texto).nullable(),
+})
 
 export const esquemaMovimiento = z
   .object({ tipo: z.enum(TIPOS_MOVIMIENTO), xp: entero, ambito: z.enum(['individual', 'cuadrilla']), mision_id: texto.nullish() })
@@ -112,3 +125,7 @@ export function registroDesdeServidor(filas: FilaServidor[], parte: string, pr: 
 
 /** Parte de una libreta en la base: minúsculas (la 2.3 usa el tramo, "A" o "B"). */
 export const parteServidor = (parte: string) => parte.toLowerCase()
+
+/** Libreta de la otra cuadrilla de un encuentro, vista desde `tramo`. */
+export const libretaDelCompanero = (filas: FilaServidor[] | null | undefined, tramo: Tramo) =>
+  filas ? (pr: RegistroLibreta['pr']) => registroDesdeServidor(filas, parteServidor(tramo === 'A' ? 'B' : 'A'), pr) : null

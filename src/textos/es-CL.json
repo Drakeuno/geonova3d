@@ -1300,6 +1300,43 @@
         "La piel del Acto 2 rige desde el próximo intento de la 2.1: la libreta en curso sigue en su terreno."
       ],
       "orden": "Orden de las misiones"
+    },
+    "encuentro": {
+      "esperan": "Cuadrillas que esperan compañía",
+      "nadieEspera": "Nadie espera por ahora. La lista se actualiza sola.",
+      "sumarme": "Sumarme",
+      "conQuien": "al encuentro de {nombre}",
+      "abrir": "Abrir un encuentro",
+      "abrirBajada": "Llevas el tramo A y puedes empezar a nivelar. Alguien de otra cuadrilla del curso se suma con el tramo B.",
+      "otra": "Cuadrilla {tramo}: {nombre} · {cuadrilla}",
+      "otraSinNombre": "Cuadrilla {tramo}: por sumarse",
+      "esperando": "Esperando a que se sume alguien de otra cuadrilla. Mientras tanto, puedes nivelar hacia M.",
+      "cancelar": "Dejar de esperar y elegir de nuevo",
+      "abandono": "La otra cuadrilla dejó este encuentro sin terminar. Empieza un intento nuevo para jugar con otra.",
+      "errores": {
+        "sin_cuadrilla": "Para jugar con otra cuadrilla necesitas tener una. Tu docente te la asigna.",
+        "misma_cuadrilla": "Ese encuentro es de tu propia cuadrilla: súmate al de otra.",
+        "encuentro_ocupado": "Alguien se sumó antes a ese encuentro. Elige otro o abre uno.",
+        "ya_comenzo": "Este intento ya comenzó. Para cambiar con quién juegas, empieza un intento nuevo.",
+        "red": "No se pudo por un problema de conexión. Inténtalo de nuevo.",
+        "otro": "No se pudo. Inténtalo de nuevo."
+      }
+    },
+    "ayuda": {
+      "miPedido": "¿Necesitas ayuda?",
+      "pedirBajada": "Tu pedido lo ve todo el curso. Te puede responder quien ya aprobó esa misión; tu docente también puede leer los mensajes.",
+      "enQue": "¿En qué misión?",
+      "quePasa": "¿Qué te está costando?",
+      "ejemplo": "Ej.: el circuito no me cierra y no encuentro dónde está el error.",
+      "pedir": "Pedir ayuda",
+      "pedidoVigente": "Pediste ayuda con la {mision}. El pedido se cierra solo cuando la apruebes.",
+      "retirar": "Retirar el pedido",
+      "sinMisiones": "Puedes pedir ayuda en una misión individual que ya abriste y aún no apruebas.",
+      "recibidas": "Te ofrecieron ayuda",
+      "de": "{nombre}, sobre la {mision}:",
+      "alguien": "Alguien del curso",
+      "aceptar": "Aceptar la ayuda",
+      "aceptada": "La aceptaste. Vale cuando apruebes la misión."
     }
   }
 }

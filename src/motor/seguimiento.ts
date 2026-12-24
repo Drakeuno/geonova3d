@@ -25,6 +25,8 @@ export function celda(integrante: IntegranteCurso, cuadrilla: CuadrillaCurso, mi
     const p = viaje?.[mision.id]
     const fallas = p?.fallas ?? 0
     if (aprobada || p?.aprobadaEn != null) return { estado: 'aprobada', fallas }
+    // Con cuentas, quien pidió ayuda lo dijo.
+    if (integrante.situacion.tipo === 'atascado' && integrante.situacion.mision === mision.id) return { estado: 'atascado', fallas }
     if (!p || p.estado === 'bloqueada') return { estado: 'pendiente', fallas }
     return { estado: p.estado === 'aprobada' ? 'aprobada' : p.estado, fallas }
   }

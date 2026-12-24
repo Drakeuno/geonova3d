@@ -3,11 +3,11 @@ import { CAUSAS, sembrarEvento, validarResolucion, type CausaRaiz, type EventoSe
 import { cotaVerdaderaMm, planificarRecorrido, type Escenario, type LecturaPlanificada } from '@/motor/escenarios'
 import type { RangoLectura } from '@/motor/lecturas'
 import { calcularRegistro, registrarFila, registroVacio, type RegistroLibreta } from '@/motor/libreta'
-import type { Mm } from '@/motor/numeros'
+import { parsearMetrosAMm, type Mm } from '@/motor/numeros'
 import textos from '@/textos/es-CL.json'
 import { bloqueosFormulario, cerrarEvaluacion, leerMm, revisionComun, textoTolerancia, toleranciaRecorrido } from './comunes'
 import { cierreDelCircuito } from './m12'
-import type { ContextoEntrega, Evaluacion, SesionCooperativa } from './tipos'
+import type { ContextoEntrega, Evaluacion, Formulario, ResolucionPublica, SesionCooperativa } from './tipos'
 
 // Misión 2.3 · Punto de Encuentro (§5 y protocolo de la §14). Dos cuadrillas nivelan tramos opuestos
 // de la línea C → M ← R, de ida y vuelta. Al iniciar se siembra un evento que mete un error grosero en
@@ -108,6 +108,13 @@ export interface NotaBitacora {
 export function bitacora(lecturas: LecturaPlanificada[], tramo: Tramo, evento: EventoSembrado, estacionDelEvento: string): NotaBitacora[] {
   const estaciones = [...new Set(lecturas.map((l) => l.estacion))]
   return estaciones.map((estacion) => ({ estacion, tipo: evento.tramo === tramo && estacion === estacionDelEvento ? evento.tipo : 'rutina' }))
+}
+
+/** Diagnóstico completo de una cuadrilla, tal como lo ve la otra. Null si aún le falta algo. */
+export function resolucionDe(f: Formulario): ResolucionPublica | null {
+  const cotaComunMm = parsearMetrosAMm(f.cotaComun ?? '')
+  if ((f.tramo !== 'A' && f.tramo !== 'B') || !f.estacion || !(CAUSAS as readonly string[]).includes(f.causa ?? '') || cotaComunMm === null) return null
+  return { tramo: f.tramo, estacion: f.estacion, causa: f.causa, cotaComunMm, documentada: (f.procedimiento ?? '').trim().length >= 40 }
 }
 
 const camposDiagnostico = () => ({

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import {
+  cantidadTachaduras,
   corregirEnLineaNueva,
   registrarFila,
   registroVacio,
@@ -24,6 +25,26 @@ interface AlmacenLibretas {
   tachar: (clave: string, idFila: string, campo: CampoCorregible, valor: number | null) => void
   guardarBorrador: (clave: string, borrador: Borrador | null) => void
   reiniciar: (clave: string) => void
+}
+
+const avance = (r: RegistroLibreta | undefined) => (r ? 1 + r.filas.length + cantidadTachaduras(r) : 0)
+
+/**
+ * Une lo guardado con lo que hay en memoria. Otra pestaña guarda todas las libretas juntas: si lo hizo con
+ * una copia vieja (al abrirse, por ejemplo), en el navegador faltan las últimas filas de esta. Como una
+ * libreta solo crece, vale la más completa. Las de práctica no: esas se reinician.
+ */
+export function unirRegistros(guardados: Record<string, RegistroLibreta>, enMemoria: Record<string, RegistroLibreta>): Record<string, RegistroLibreta> {
+  const propias = Object.entries(enMemoria).filter(([clave, r]) => !clave.includes(':practica:') && avance(r) > avance(guardados[clave]))
+  return propias.length > 0 ? { ...guardados, ...Object.fromEntries(propias) } : guardados
+}
+
+/** Libretas cuya línea a medio escribir es de esta pestaña: otra no la borra ni la cambia. */
+const borradoresPropios = new Set<string>()
+
+function unirBorradores(guardados: Record<string, Borrador>, enMemoria: Record<string, Borrador>): Record<string, Borrador> {
+  const propios = (b: Record<string, Borrador>, si: boolean) => Object.entries(b).filter(([clave]) => borradoresPropios.has(clave) === si)
+  return Object.fromEntries([...propios(guardados, false), ...propios(enMemoria, true)])
 }
 
 export const useLibretas = create<AlmacenLibretas>()(
@@ -50,6 +71,7 @@ export const useLibretas = create<AlmacenLibretas>()(
           respaldo()?.tachadura(clave, idFila, get().registros[clave].filas.find((f) => f.id === idFila)!.tachaduras.slice(-1)[0])
         },
         guardarBorrador: (clave, borrador) => {
+          borradoresPropios.add(clave)
           set((s) => {
             const borradores = { ...s.borradores }
             if (borrador) borradores[clave] = borrador
@@ -68,6 +90,18 @@ export const useLibretas = create<AlmacenLibretas>()(
           }),
       }
     },
-    { name: 'gn3d_libretas_v1', ...persistencia },
+    {
+      name: 'gn3d_libretas_v1',
+      ...persistencia,
+      merge: (guardado, actual) => {
+        const g = guardado as Partial<AlmacenLibretas> | undefined
+        return {
+          ...actual,
+          ...g,
+          registros: unirRegistros(g?.registros ?? {}, actual.registros),
+          borradores: unirBorradores(g?.borradores ?? {}, actual.borradores),
+        }
+      },
+    },
   ),
 )

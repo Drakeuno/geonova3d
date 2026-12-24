@@ -170,8 +170,16 @@ hasta cerrar la pestaña:
   calcula la base y no se edita. El estudiante ve los votos; la evidencia, solo los docentes del curso.
   El XP de la defensa queda fijado cuando el estudiante la pide.
 
-Todavía no están con cuentas las ayudas ni la 2.3 entre estudiantes reales: se juega con la cuadrilla
-simulada.
+- **2.3 entre dos cuadrillas.** Un estudiante abre un encuentro (tramo A) y otro, de otra cuadrilla del
+  curso, se suma desde la lista (tramo B). Cada uno nivela en su computador y entrega lo suyo. Antes de
+  anotar M solo se sabe cuántas lecturas lleva la otra cuadrilla; después se ven su libreta y su
+  diagnóstico. Si nadie más está jugando, se puede jugar con la cuadrilla simulada.
+- **Ayudas.** Quien está atascado lo pide en «Mi cuadrilla», y el pedido lo ve el curso. Responde quien ya
+  aprobó esa misión. La ayuda vale si el compañero la acepta antes de aprobar; si viene de otra
+  cuadrilla, le da a esa cuadrilla el bonus.
+
+Estas páginas consultan al servidor cada pocos segundos (4 en el encuentro, 20 en la cuadrilla): no hace
+falta recargar ni un canal en tiempo real.
 
 #### Terrenos con cuentas
 

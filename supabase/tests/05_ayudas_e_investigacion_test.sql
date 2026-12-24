@@ -16,6 +16,8 @@ insert into app.inscripciones (curso_id, estudiante_id) values (:'curso', :'cami
 
 -- Camila aprobó la 1.1 (lo hará el servidor al evaluar, en la B4); Diego no.
 update app.avance set estado = 'aprobada', aprobada_en = now() where estudiante_id = :'camila' and mision_id = '1.1';
+-- Los pedidos se prueban en 09_entre_estudiantes_test.sql.
+insert into app.pedidos_ayuda (curso_id, estudiante_id, mision_id, mensaje) values (:'curso', :'diego', '1.1', 'No me calza la cota de P1.');
 
 -- Ayudas -------------------------------------------------------------------------------------
 select pruebas.entrar(:'diego');

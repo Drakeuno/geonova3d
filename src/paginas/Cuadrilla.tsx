@@ -9,6 +9,7 @@ import { buscarIntegrante, idAyuda, puedeAyudar, type AyudaRegistrada, type Cuad
 import type { MovimientoXp } from '@/motor/puntaje'
 import { formatearNumero } from '@/motor/numeros'
 import { Avatar, ChipSituacion } from '@/componentes/juego/Integrante'
+import { AyudasRecibidas, MiPedido } from '@/componentes/juego/AyudaPropia'
 import { PedidoAyuda } from '@/componentes/juego/PedidoAyuda'
 import { VitrinaInsignias, contarInsignias } from '@/componentes/juego/VitrinaInsignias'
 import { rellenar } from '@/textos/rellenar'
@@ -77,7 +78,7 @@ export default function Cuadrilla() {
               permiso={puedeAyudar(curso, ayudas, usuarioId, i.id)}
               ayuda={ayuda}
               estado={ayuda && curso.ayudas[ayuda.id]}
-              onEnviar={(mensaje) => ayudar(i.id, mision, mensaje)}
+              onEnviar={(mensaje) => void ayudar(i.id, mision, mensaje)}
             />
           )
         })}
@@ -145,8 +146,7 @@ export default function Cuadrilla() {
         <VitrinaInsignias integrante={integrante} />
       </section>
 
-      {/* Las ayudas entre estudiantes reales llegan en la B5. */}
-      {!MODO_SERVIDOR && <section className="mt-6" aria-labelledby="titulo-ayuda">
+      <section className="mt-6" aria-labelledby="titulo-ayuda">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 id="titulo-ayuda" className="flex items-center gap-2 text-xl font-bold text-tierra-900">
             <HandHelping size={22} className="text-bosque-700" aria-hidden /> {a.titulo}
@@ -155,6 +155,12 @@ export default function Cuadrilla() {
         </div>
         <p className="mt-1 max-w-3xl text-sm text-tierra-600">{a.bajada}</p>
 
+        {MODO_SERVIDOR && (
+          <div className="mt-4 space-y-3">
+            <AyudasRecibidas />
+            <MiPedido />
+          </div>
+        )}
         <h3 className="mt-4 font-bold text-tierra-900">{a.enTuCuadrilla}</h3>
         <div className="mt-2">{listaPedidos(pedidos.filter((p) => p.c.id === cuadrilla.id))}</div>
         <h3 className="mt-5 font-bold text-tierra-900">{a.otrasCuadrillas}</h3>
@@ -162,7 +168,7 @@ export default function Cuadrilla() {
         <div className="mt-2">{listaPedidos(pedidos.filter((p) => p.c.id !== cuadrilla.id))}</div>
 
         {validas.length > 0 && <AyudasDadas ayudas={validas} curso={curso} />}
-      </section>}
+      </section>
 
       <MatrizMisiones cuadrilla={cuadrilla} />
 
